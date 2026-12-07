@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM Gestão</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e30613'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EBM%3C/text%3E%3C/svg%3E">
+<style>
+  body{margin:0;background:#141419;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .c{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .l{width:72px;height:72px;border-radius:20px;background:#e30613;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;box-shadow:0 14px 40px rgba(227,6,19,.4)}
+  .t{font-size:14px;color:rgba(255,255,255,.65)}
+</style>
+</head>
+<body>
+<div class="c"><div class="l">BM</div><div class="t" id="carregando">Carregando o BM Gestão…</div></div>
+<script>
+// Servidor do BM Gestão (Google Apps Script). A página fica fora do Google para abrir com qualquer conta logada.
+var U = "https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec";
+var P = {};
+new URLSearchParams(location.search).forEach(function (v, k) { P[k] = v; });
+fetch(U, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "app" }) })
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    if (!j.ok) { document.getElementById("carregando").textContent = j.erro || "Site ainda não publicado."; return; }
+    var h = j.html.replace("<head>", "<head><scr" + "ipt>window.__P=" + JSON.stringify(P).replace(/</g, "") + ";window.__SITE=1;</scr" + "ipt>");
+    document.open(); document.write(h); document.close();
+  })
+  .catch(function (x) { document.getElementById("carregando").textContent = "Não consegui carregar: " + x.message; });
+</script>
+</body>
+</html>
