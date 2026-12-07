@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796669761293';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796670587492';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1049,15 +1049,16 @@ function integrar(){if(EU&&EU.papel!=='mestre')return integrarGestor();const ult
 
 
 /* ---------- CONECTAR LOJA PELO LINK DO iFOOD ---------- */
-// O gestor cola o link da loja no iFood; o site reconhece a loja e guia a conexão de cada app, um depois do outro.
-const CLK_APPS=[{k:'pedidos',t:'Pedidos ao vivo'},{k:'financeiro',t:'Financeiro'},{k:'analytics',t:'Faturamento e indicadores'}];
+// O gestor cola o link da loja no iFood; o site mostra a loja (logo, fotos, dados) e guia a conexão do que ele marcar.
+const CLK_OPC=[{k:'cardapio',t:'Cardápio e operação',d:'Preços, itens, pausas e horários pelo BM Gestão.'},{k:'analytics',t:'Faturamento e indicadores',d:'Faturamento, pedidos, ticket médio e cancelamentos.'},{k:'avaliacoes',t:'Avaliações',d:'Em breve: o iFood ainda está liberando este app.',breve:true},{k:'financeiro',t:'Financeiro',d:'Repasses, taxas e conciliação.'},{k:'pedidos',t:'Pedidos ao vivo',d:'Pedidos e cancelamentos de hoje, ao vivo, na Conexão iFood.'}];
 function clkLer(txt){txt=String(txt||'').trim();const m=txt.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(!m)return null;const id=m[0].toLowerCase();
   const tit=x=>x.split(' ').map((w,i)=>i&&/^(de|da|do|das|dos|e)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
   let nome='',cid='';const pm=txt.match(/delivery\/([^\/?#]+)\/([^\/?#]+)\//i);
   if(pm){const c=pm[1].split('-');const uf=c.length>1&&c[c.length-1].length===2?c.pop().toUpperCase():'';cid=tit(c.join(' '))+(uf?' - '+uf:'');nome=tit(pm[2].replace(/---/g,' – ').replace(/-/g,' ').replace(/\s+/g,' ').trim())}
-  return {id,nome,cid}}
+  const url=/ifood\.com\.br\/delivery\//i.test(txt)?(txt.match(/https?:\/\/[^\s]+/)||[''])[0]:'';
+  return {id,nome,cid,url}}
 function clkCaixa(){return `<div class="box" id="clkBox"><div class="atHead"><h3>Conectar loja pelo link do iFood</h3></div>
-  <p class="d">Abra a loja no site do iFood, copie o endereço (o link) e cole aqui. O BM Gestão reconhece a loja e mostra, passo a passo, como conectar cada app.</p>
+  <p class="d">Abra a loja no site do iFood, copie o endereço (o link) e cole aqui. Aparecem a loja e os dados dela; depois é só marcar o que você quer integrar.</p>
   <input id="clkIn" placeholder="Cole aqui o link da loja no iFood (ex.: https://www.ifood.com.br/delivery/…)" style="width:100%;max-width:720px">
   <div id="clkOut" style="margin-top:12px"></div></div>`}
 function clkLigar(){const inp=$('#clkIn');if(!inp)return;let ult='';
@@ -1066,35 +1067,54 @@ function clkLigar(){const inp=$('#clkIn');if(!inp)return;let ult='';
     if(!L){out.innerHTML='<p class="neg">Não achei o código da loja nesse link. Use o endereço da página da loja no iFood (termina com um código como 2f21ab42-f64a-…).</p>';return}
     clkLoja(L)};
   inp.oninput=ver;inp.onpaste=()=>setTimeout(ver,0)}
-async function clkLoja(L){const out=$('#clkOut');
-  const nomeTela=L.nome||('Loja '+L.id.slice(0,8));
-  out.innerHTML=`<div class="ifBox"><div style="font-size:17px;font-weight:700">${esc(nomeTela)}</div><div class="note">${esc(L.cid||'')}${L.cid?' · ':''}ID ${esc(L.id)}</div>
-    <label class="note" style="display:block;margin-top:8px">Nome da loja no BM Gestão <input id="clkNome" value="${esc(nomeTela)}" style="min-width:320px"></label>
-    <div id="clkApps" style="margin-top:12px"><div class="note">Conferindo o que já está conectado…</div></div></div>`;
-  let I={},viaApp=false;try{I=await ponte('/integracoes')||{}}catch(e){}try{viaApp=arr(await ponte('/lojas')).some(z=>z.id===L.id)}catch(e){}
-  const feito=k=>arr((I[k]||{}).lojas).some(z=>z.id===L.id);
-  const A=$('#clkApps');if(!A)return;
-  const linha=(a)=>{const ok=feito(a.k),cfg=(I[a.k]||{}).configurado;return `<div class="atRow" data-ck="${a.k}"><div class="atTx"><b>${a.t}</b><div class="pl">${ok?'✓ Conectado':cfg===false?'App ainda não configurado pelo gestor mestre':'Ainda não conectado'}</div></div>${ok?'<span class="st on" style="background:#16a34a;color:#fff">✓</span>':cfg===false?'':'<button class="atBtn" data-cgo="'+a.k+'">Conectar</button>'}</div>`};
-  const falta=CLK_APPS.filter(a=>!feito(a.k)&&(I[a.k]||{}).configurado!==false);
-  A.innerHTML=`${CLK_APPS.map(linha).join('')}
-    <div class="atRow"><div class="atTx"><b>Cardápio e operação</b><div class="pl">${viaApp?'✓ Conectado':'No Portal do Parceiro, abra <b>Aplicativos</b>, procure <b>BM Gestao - Lojas</b> e clique em <b>Permitir acesso</b> (com esta loja escolhida no topo).'}</div></div>${viaApp?'<span class="st on" style="background:#16a34a;color:#fff">✓</span>':'<button class="atBtn ghost" data-cver>Já permiti, conferir</button>'}</div>
-    ${falta.length?`<button class="pri" id="clkTudo" style="margin-top:10px">Conectar ${falta.length===1?'o app que falta':'os '+falta.length+' apps que faltam'}, um depois do outro</button>`:'<p class="pos" style="margin-top:10px"><b>Tudo conectado nesta loja.</b></p>'}
-    <div id="clkPasso" style="margin-top:12px"></div>`;
-  const cv=A.querySelector('[data-cver]');if(cv)cv.onclick=()=>{PC.delete('/lojas');try{localStorage.removeItem('bm_pc_/lojas')}catch(e){}clkLoja(L)};
-  A.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>clkPassos(L,[CLK_APPS.find(a=>a.k===b.dataset.cgo)]));
-  const bt=$('#clkTudo');if(bt)bt.onclick=()=>clkPassos(L,falta)}
+async function clkLoja(L){const out=$('#clkOut');if(!out)return;
+  out.innerHTML='<div class="msg">Buscando a loja no iFood…</div>';
+  // dados oficiais pela API do iFood (só aparecem quando a loja já liberou o app "Cardápio e operação")
+  const [A,CD,I,LJ]=await Promise.all([ponte('/loja?loja='+L.id).catch(()=>null),ponte('/cardapio?loja='+L.id).catch(()=>null),ponte('/integracoes').catch(()=>({})),ponte('/lojas').catch(()=>[])]);
+  if(!$('#clkOut'))return;
+  const det=A&&A.detalhe||null,ad=det&&det.address||{};
+  const fotosPr=[];arr(CD).forEach(c=>arr(c.categorias).forEach(cat=>arr(cat.items).forEach(it=>{if(it.imagePath&&fotosPr.length<8)fotosPr.push({u:IMGURL(it.imagePath),n:it.name})})));
+  const stTxt=A&&A.status?(()=>{const s=arr(A.status)[0]||{};return s.available?'Aberta agora':(s.message&&s.message.title)||(s.state==='CLOSED'?'Fechada agora':'')})():'';
+  const D={ok:!!det};const d=det?{nome:det.name,descricao:det.description||'',cozinha:'',telefone:'',preco:det.averageTicket?'Ticket médio R$ '+String(det.averageTicket).replace('.',','):'',razao:det.corporateName||'',
+    endereco:{rua:[ad.street&&!/^\d/.test(ad.street)?ad.street:(ad.street||''),ad.district].filter(Boolean).join(', '),bairroCidade:ad.city?ad.city.charAt(0)+ad.city.slice(1).toLowerCase():'',uf:ad.state||''},imagens:fotosPr.map(f=>f.u)}:null;
+  if(d&&d.nome)L.nome=d.nome;const nomeTela=L.nome||('Loja '+L.id.slice(0,8));
+  const viaApp=arr(LJ).some(z=>z.id===L.id);const feito=k=>k==='cardapio'?viaApp:arr(((I||{})[k]||{}).lojas).some(z=>z.id===L.id);
+  const cfgOk=k=>k==='cardapio'||((I||{})[k]||{}).configurado!==false;
+  const e=d&&d.endereco||{};const ende=[e.rua,e.bairroCidade,e.uf].filter(Boolean).join(' · ')||L.cid;
+  const fotos=(d&&d.imagens)||[];
+  out.innerHTML=`<div class="ifBox" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+    ${fotos[0]?`<img src="${esc(fotos[0])}" alt="" style="width:96px;height:96px;border-radius:16px;object-fit:cover;border:1px solid #eee">`:'<div style="width:96px;height:96px;border-radius:16px;background:#fde8e8;display:flex;align-items:center;justify-content:center;font-size:40px">🍽️</div>'}
+    <div style="flex:1;min-width:260px"><div style="font-size:19px;font-weight:700">${esc(nomeTela)}</div>
+      <div class="note">${esc(ende||'')}</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px">${d&&d.cozinha?`<span>🍽️ ${esc(d.cozinha)}</span>`:''}${d&&d.nota!=null?`<span>⭐ ${String(d.nota).replace('.',',')}${d.avaliacoes!=null?' ('+nf(d.avaliacoes)+' avaliações)':''}</span>`:''}${d&&d.telefone?`<span>📞 ${esc(d.telefone)}</span>`:''}${d&&d.preco?`<span>💵 ${esc(d.preco)}</span>`:''}${stTxt?`<span>🕒 ${esc(stTxt)}</span>`:''}${d&&d.razao?`<span>🏢 ${esc(d.razao)}</span>`:''}</div>
+      ${d&&d.descricao?`<div class="note" style="margin-top:6px">${esc(d.descricao.slice(0,180))}${d.descricao.length>180?'…':''}</div>`:''}
+      <div class="note" style="margin-top:6px">ID ${esc(L.id)}${L.url?` · <a href="${esc(L.url)}" target="_blank">ver a loja no iFood</a>`:''}${!d?'<br>Os dados completos e as fotos dos pratos aparecem aqui assim que a loja liberar o app <b>Cardápio e operação</b>.':''}</div>
+      <label class="note" style="display:block;margin-top:8px">Nome da loja no BM Gestão <input id="clkNome" value="${esc(nomeTela)}" style="min-width:320px"></label></div>
+    ${fotosPr.length>1?`<div style="width:100%"><div class="note" style="margin-bottom:6px">Fotos do cardápio</div><div style="display:flex;gap:8px;flex-wrap:wrap">${fotosPr.slice(1,8).map(f=>`<img src="${esc(f.u)}" alt="${esc(f.n)}" title="${esc(f.n)}" style="width:110px;height:84px;border-radius:12px;object-fit:cover;border:1px solid #eee">`).join('')}</div></div>`:''}</div>
+   <div class="ifBox" style="margin-top:12px"><b>O que você quer integrar nesta loja?</b>
+    ${CLK_OPC.map(a=>{const ok=feito(a.k),cfg=cfgOk(a.k);return `<label class="atRow" style="cursor:${ok||a.breve||!cfg?'default':'pointer'}"><div class="atTx"><b>${a.t}</b><div class="pl">${ok?'✓ Já conectado':a.breve?a.d:!cfg?'O gestor mestre ainda não configurou este app':a.d}</div></div>${ok?'<span class="st on" style="background:#16a34a;color:#fff">✓</span>':`<input type="checkbox" data-cop="${a.k}" ${a.breve||!cfg?'disabled':'checked'} style="width:20px;height:20px">`}</label>`}).join('')}
+    <button class="pri" id="clkIr" style="margin-top:10px">Conectar o que marquei</button> <span class="note" id="clkIrM"></span>
+    <div id="clkPasso" style="margin-top:12px"></div></div>`;
+  $('#clkIr').onclick=()=>{const sel=[...out.querySelectorAll('[data-cop]:checked')].map(x=>CLK_OPC.find(a=>a.k===x.dataset.cop));if(!sel.length){$('#clkIrM').textContent='Marque pelo menos um.';return}
+    const ord=['pedidos','analytics','financeiro','cardapio'];sel.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));clkPassos(L,sel)}}
 async function clkPassos(L,fila){const P=$('#clkPasso');if(!P)return;const nome=()=>($('#clkNome')&&$('#clkNome').value.trim())||L.nome||'';
-  for(let i=0;i<fila.length;i++){const a=fila[i];
-    P.innerHTML=`<div class="ifBox"><b>Passo ${i+1} de ${fila.length}: ${a.t}</b><div class="note">Gerando o código no iFood…</div></div>`;
-    let v;try{v=await ponte('/vinculo/iniciar',{},a.k)}catch(e){P.innerHTML=`<div class="ifBox"><b>${a.t}</b><p class="neg">${esc(e.message)}</p></div>`;return}
+  for(let i=0;i<fila.length;i++){const a=fila[i];const cab=`<b>Passo ${i+1} de ${fila.length}: ${a.t}</b>`;
+    if(a.k==='cardapio'){const r=await new Promise(fim=>{
+        P.innerHTML=`<div class="ifBox">${cab}<ol style="margin:8px 0 8px 18px;line-height:1.7"><li>Abra o <a href="https://portal.ifood.com.br/" target="_blank">Portal do Parceiro</a> e escolha a loja <b>${esc(nome())}</b> no topo.</li><li>Vá em <b>Aplicativos</b> (ou Apps e integrações), procure <b>BM Gestao - Lojas</b> e clique em <b>Permitir acesso</b>.</li><li>Volte aqui e clique em <button class="pri" data-cf>Já permiti, conferir</button> <button data-pl>Pular</button></li></ol><div data-ms class="note"></div></div>`;
+        P.querySelector('[data-pl]').onclick=()=>fim('pular');
+        P.querySelector('[data-cf]').onclick=async()=>{P.querySelector('[data-ms]').textContent='Conferindo no iFood…';PC.delete('/lojas');try{localStorage.removeItem('bm_pc_/lojas')}catch(e){}
+          try{const LJ=arr(await ponte('/lojas?fresco=1'));if(LJ.some(z=>z.id===L.id))fim(true);else P.querySelector('[data-ms]').innerHTML='<span class="neg">Ainda não apareceu. Às vezes o iFood leva 1 a 2 minutos; tente de novo daqui a pouco.</span>'}catch(e){P.querySelector('[data-ms]').innerHTML='<span class="neg">'+esc(e.message)+'</span>'}}});
+      continue}
+    P.innerHTML=`<div class="ifBox">${cab}<div class="note">Gerando o código no iFood…</div></div>`;
+    let v;try{v=await ponte('/vinculo/iniciar',{},a.k)}catch(e){P.innerHTML=`<div class="ifBox">${cab}<p class="neg">${esc(e.message)}</p></div>`;return}
     const r=await new Promise(fim=>{
-      P.innerHTML=`<div class="ifBox"><b>Passo ${i+1} de ${fila.length}: ${a.t}</b>
+      P.innerHTML=`<div class="ifBox">${cab}
         <ol style="margin:8px 0 8px 18px;line-height:1.7"><li>Clique em <button class="pri" data-ab>Abrir no iFood</button> (código <b style="letter-spacing:1px">${esc(v.userCode)}</b>).</li>
         <li>No Portal do Parceiro, escolha a loja <b>${esc(nome()||'certa')}</b> no topo da página.</li>
         <li>Clique em <b>Autorizar</b> e copie o código de autorização que aparecer.</li>
         <li>Cole aqui: <input data-cod placeholder="Código de autorização" style="min-width:260px"> <span class="note">a conexão termina sozinha ao colar</span></li></ol>
-        <div data-ms class="note"></div></div>`;
-      P.querySelector('[data-ab]').onclick=()=>window.open(v.link,'_blank');
+        <div data-ms class="note"></div><button data-pl>Pular este</button></div>`;
+      P.querySelector('[data-ab]').onclick=()=>window.open(v.link,'_blank');P.querySelector('[data-pl]').onclick=()=>fim('pular');
       const c=P.querySelector('[data-cod]');let indo=false;
       const tenta=async()=>{const t=c.value.trim();if(indo||t.length<6)return;indo=true;c.disabled=true;P.querySelector('[data-ms]').textContent='Conectando…';
         try{await ponte('/vinculo/concluir',{userCode:v.userCode,authorizationCode:t,loja:L.id,nome:nome()},a.k);fim(true)}
@@ -1149,7 +1169,8 @@ function pLoja(){const k=$('#lojaSel').value,c=conc[k],pf=perf[k],cd=card[k];con
    </div>
    <div class="cards" style="align-content:start;flex:1;min-width:300px;grid-template-columns:repeat(2,minmax(150px,1fr))"><div class="card"><div class="l">Ranking na categoria</div><div class="n" style="font-size:20px">${esc(pf&&pf['Ranking categoria']||'—')}</div></div><div class="card"><div class="l">Ranking geral (5 km)</div><div class="n" style="font-size:20px">${esc(pf&&pf['Ranking geral']||'—')}</div></div></div>
   </div></div>`;
-  h+=`<div class="abasLoja">${[['geral','Visão geral'],['faturamento','Faturamento'],['avaliacoes','Avaliações'],['financeiro','Financeiro']].map(([a,t])=>`<button data-la="${a}" class="${lojaAba===a?'on':''}">${t}</button>`).join('')}</div>`;
+  h+=`<div class="abasLoja">${[['geral','Visão geral'],['faturamento','Faturamento'],['avaliacoes','Avaliações'],['financeiro','Financeiro'],['conectar','+ Conectar loja']].map(([a,t])=>`<button data-la="${a}" class="${lojaAba===a?'on':''}">${t}</button>`).join('')}</div>`;
+  if(lojaAba==='conectar'){$('#page').innerHTML=h+clkCaixa();blocoIntegracoes(uuid,nome);ligaAbas();clkLigar();setTimeout(()=>{const x=$('#clkBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});const i=$('#clkIn');if(i)i.focus()},50);return}
   if(lojaAba!=='geral'){$('#page').innerHTML=h+'<div id="modPg" class="emb"></div>';blocoIntegracoes(uuid,nome);ligaAbas();
     if(!uuid){$('#modPg').innerHTML='<div class="box">Sem o ID desta loja no iFood: não dá para buscar pela API.</div>';return}
     EMB=uuid;({faturamento,avaliacoes,financeiro})[lojaAba]();return}
