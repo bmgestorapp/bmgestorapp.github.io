@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796666251118';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796667364835';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -440,6 +440,7 @@ const ICX={garfo:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="no
   menu:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M6 3v18M3 3v6a3 3 0 0 0 6 0V3M15 3h5v8h-5zM17.5 11v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   hist:'<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
 async function conexoes(){const pg=$('#page');$('#sub').textContent='';
+  if(!conxDados){try{const g=JSON.parse(localStorage.getItem('bm_conx')||'null');if(g&&g.L&&Date.now()-g.em<12*3600e3){conxDados={...g,quando:new Date(g.quando)};desenhaConx()}}catch(e){}}
   if(!conxDados)pg.innerHTML='<div class="conxWrap"><div class="msg" style="color:#ccc">Consultando as lojas no iFood…</div></div>';
   let con=[],I={};try{con=arr(await ponte('/lojas'));I=await ponte('/integracoes')}catch(e){pg.innerHTML=SITE?'<div class="box"><h3>Não consegui consultar o iFood agora</h3><p class="d">'+esc(e.message||'')+'</p></div>':'<div class="box"><h3>A ponte com o iFood não está ligada</h3><p>Abra o app pelo ícone <b>BM Gestao - Lojas</b> da área de trabalho.</p></div>';return}
   const em=k=>new Set(arr((I[k]||{}).lojas).map(l=>l.id));const sAv=em('avaliacoes'),sAn=em('analytics'),sFi=em('financeiro');
@@ -451,7 +452,7 @@ async function conexoes(){const pg=$('#page');$('#sub').textContent='';
   const d=$('#dia').value;
   L.forEach(l=>{l.sit=conxSit(l.uuid&&ids.has(l.uuid)?R[l.uuid]:null);l.av=sAv.has(l.uuid);l.an=sAn.has(l.uuid);l.fi=sFi.has(l.uuid);let x=null;if(l.k){for(const z of linhas)if(z.chave===l.k&&(!d||z.data<=d)&&(!x||z.data>x.data))x=z}l.dd=x?x.data:'';l.ped=x?+x.ped||0:0;l.fat=x?+x.fat||0:0;l.canc=x?(x.canc!=null&&x.canc!==''?+x.canc||0:(x.txCanc!=null?Math.round((+x.txCanc||0)*(+x.ped||0)):0)):0});
   try{const pr=await ponte('/pedidos/resumo');if(pr&&pr.ativo&&pr.lojas){L.forEach(l=>{const v=l.uuid&&pr.lojas[l.uuid];if(v){l.ped=v.pedidos;l.canc=v.cancelados;l.fat=v.faturamento;l.dd=pr.dia;l.vivo=true}})}}catch(e){}
-  const dds=[...new Set(L.map(l=>l.dd).filter(Boolean))].sort();conxDados={L,quando:new Date(),dia:dds.length?dds[dds.length-1]:d,diaMin:dds[0]||''};desenhaConx();
+  const dds=[...new Set(L.map(l=>l.dd).filter(Boolean))].sort();conxDados={L,quando:new Date(),dia:dds.length?dds[dds.length-1]:d,diaMin:dds[0]||''};try{localStorage.setItem('bm_conx',JSON.stringify({...conxDados,em:Date.now()}))}catch(e){}if(pagina!=='conexoes')return;desenhaConx();
   clearTimeout(conxT);conxT=setTimeout(()=>{if(pagina==='conexoes')conexoes()},60000)}
 function desenhaConx(){const pg=$('#page');if(!conxDados)return;const{L,quando,dia}=conxDados;const n=k=>L.filter(l=>l.sit.k===k).length;
   const sAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const q=sAc(conxBusca);
@@ -615,11 +616,17 @@ function cardapio(){const k=$('#lojaSel').value,c=card[k];const ped=lerPed();
 const SITE=!!window.__SITE||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);const PONTE='http://localhost:8766';const modoHomolog=()=>false;let edLoja='',edDados=null,edMsg='',edAba='cardapio',edSel=new Set();
 let _lf=null;function leaflet(){if(window.L&&L.heatLayer)return Promise.resolve();if(_lf)return _lf;const add=(tag,at)=>new Promise((ok,no)=>{const e=document.createElement(tag);Object.assign(e,at);e.onload=ok;e.onerror=no;document.head.appendChild(e)});_lf=add('link',{rel:'stylesheet',href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'}).catch(()=>{}).then(()=>add('script',{src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'})).then(()=>add('script',{src:'https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js'}).catch(()=>{})).catch(e=>{_lf=null;throw e});return _lf}
 const PC=new Map(),PTTL={'/status':5,'/lojas':60,'/integracoes':60,'/loja/status':30,'/loja':120,'/cardapio':90,'/itemflat':90,'/avaliacoes':120,'/avaliacoes/resumo':300,'/avaliacoes/detalhe':300};
+/* leituras leves que ficam guardadas no navegador: na próxima visita aparecem na hora e se atualizam sozinhas por trás */
+const PGUARDA=new Set(['/lojas','/integracoes','/pedidos/resumo','/status']);
+const pgLer=r=>{try{return JSON.parse(localStorage.getItem('bm_pc_'+r)||'null')}catch(e){return null}};
+const pgGrava=(r,v)=>{try{localStorage.setItem('bm_pc_'+r,JSON.stringify({v,em:Date.now()}))}catch(e){}};
 async function ponte(rota,corpo,app){if(app){if(corpo)corpo={...corpo,app};else rota+=(rota.includes('?')?'&':'?')+'app='+app}
- if(corpo){PC.clear();return ponteReq(rota,corpo)}
- const ttl=PTTL[rota.split('?')[0]];if(!ttl||/[?&]fresco=1/.test(rota))return ponteReq(rota);
+ if(corpo){PC.clear();try{Object.keys(localStorage).filter(k=>k.startsWith('bm_pc_')).forEach(k=>localStorage.removeItem(k))}catch(e){}return ponteReq(rota,corpo)}
+ const ttl=PTTL[rota.split('?')[0]]||(PGUARDA.has(rota)?30:0);if(!ttl||/[?&]fresco=1/.test(rota))return ponteReq(rota);
  const h=PC.get(rota);if(h&&(h.p||Date.now()<h.ate))return h.p||h.v;
- const p=ponteReq(rota).then(v=>{PC.set(rota,{v,ate:Date.now()+ttl*1000});return v},e=>{PC.delete(rota);throw e});PC.set(rota,{p});return p}
+ if(PGUARDA.has(rota)&&!h){const g=pgLer(rota);if(g&&Date.now()-g.em<6*3600e3){PC.set(rota,{v:g.v,ate:Date.now()+5000});
+   ponteReq(rota).then(v=>{PC.set(rota,{v,ate:Date.now()+ttl*1000});pgGrava(rota,v)}).catch(()=>{});return g.v}}
+ const p=ponteReq(rota).then(v=>{PC.set(rota,{v,ate:Date.now()+ttl*1000});if(PGUARDA.has(rota))pgGrava(rota,v);return v},e=>{PC.delete(rota);throw e});PC.set(rota,{p});return p}
 const PED_SRV=/^\/pedidos?(\/(estado|resumo|acao))?(\?|$)/;
 async function ponteReq(rota,corpo){if(SITE||PED_SRV.test(rota)){const r=await porteiro({acao:'ponte',rota,corpo:corpo||null});if(!r.ok)throw new Error(r.erro||'Erro no site');if(r.status>=400)throw new Error(r.erro||('erro '+r.status));return r.body}const r=await fetch(PONTE+rota,corpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}:{});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.erro||j.error&&j.error.message))||('erro '+r.status));return j}
 const arr=x=>x==null?[]:Array.isArray(x)?x:[x];
@@ -1504,7 +1511,7 @@ async function porteiro(q,semToken){
   let j;try{j=await ir(u)}catch(e){if(u===PORTEIRO_GOOGLE)throw e;j=await ir(PORTEIRO_GOOGLE)}
   if(!j.ok&&/^SESSAO/.test(j.erro||'')){sairApp(j.erro.replace(/^SESSAO:\s*/,''));throw new Error(j.erro)}
   return j}
-function limparDados(){try{Object.keys(localStorage).filter(k=>k.startsWith('gv1_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function limparDados(){try{Object.keys(localStorage).filter(k=>k.startsWith('gv1_')||k.startsWith('bm_pc_')||k==='bm_conx').forEach(k=>localStorage.removeItem(k))}catch(e){}PC.clear();conxDados=null}
 function sairApp(msg){TOKEN=null;EU=null;try{localStorage.removeItem('bm_token');localStorage.removeItem('bm_eu')}catch(e){}limparDados();telaLogin('entrar',msg)}
 function aplicaPapel(){const mestre=EU&&EU.papel==='mestre';
   document.querySelectorAll('.soMestre,[data-so-mestre]').forEach(b=>b.style.display=mestre?'':'none');
@@ -1513,6 +1520,7 @@ function aplicaPapel(){const mestre=EU&&EU.papel==='mestre';
   const bs=$('#btSair');if(bs)bs.onclick=()=>{if(confirm('Sair do BM Gestão?'))sairApp('Você saiu.')};
   if(!mestre&&['integrar','integracoes','gestores'].includes(pagina)){pagina='inicio'}}
 async function iniciarAcesso(){
+  if(TOKEN&&EU){entrouApp();porteiro({acao:'eu'}).then(r=>{if(r&&r.ok){const mudouPapel=(EU&&EU.papel)!==r.usuario.papel;EU=r.usuario;try{localStorage.setItem('bm_eu',JSON.stringify(EU))}catch(e){}aplicaPapel();if(mudouPapel)render()}}).catch(()=>{});return}
   if(TOKEN){try{const r=await porteiro({acao:'eu'});if(r.ok){EU=r.usuario;localStorage.setItem('bm_eu',JSON.stringify(EU));return entrouApp()}}catch(e){if(!TOKEN)return}}
   let tem=true;try{const e=await porteiro({acao:'estado'},true);tem=e.temMestre}catch(e){return telaLogin('erro',e.message)}
   const P=window.__P||Object.fromEntries(new URLSearchParams(location.search));
