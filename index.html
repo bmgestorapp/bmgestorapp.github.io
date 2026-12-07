@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796656019884';(function(){if(window.__FRESH)return;var U='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796656987256';(function(){if(window.__FRESH)return;var U='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -436,13 +436,13 @@ const ICX={garfo:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="no
   hist:'<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
 async function conexoes(){const pg=$('#page');$('#sub').textContent='';
   if(!conxDados)pg.innerHTML='<div class="conxWrap"><div class="msg" style="color:#ccc">Consultando as lojas no iFood…</div></div>';
-  let con=[],I={};try{con=arr(await ponte('/lojas'));I=await ponte('/integracoes')}catch(e){pg.innerHTML='<div class="box"><h3>A ponte com o iFood não está ligada</h3><p>Abra o app pelo ícone <b>BM Gestao - Lojas</b> da área de trabalho.</p></div>';return}
+  let con=[],I={};try{con=arr(await ponte('/lojas'));I=await ponte('/integracoes')}catch(e){pg.innerHTML=SITE?'<div class="box"><h3>Não consegui consultar o iFood agora</h3><p class="d">'+esc(e.message||'')+'</p></div>':'<div class="box"><h3>A ponte com o iFood não está ligada</h3><p>Abra o app pelo ícone <b>BM Gestao - Lojas</b> da área de trabalho.</p></div>';return}
   const em=k=>new Set(arr((I[k]||{}).lojas).map(l=>l.id));const sAv=em('avaliacoes'),sAn=em('analytics'),sFi=em('financeiro');
   const L=[],vistos=new Set();
   [...($('#lojaSel')._todas||[...$('#lojaSel').options].map(o=>[o.value,o.text]))].forEach(([k,t])=>{const u=perf[k]&&perf[k]['UUID'];L.push({k,nome:t.split(' · ')[0],cid:t.split(' · ')[1]||'',uuid:u||''});if(u)vistos.add(u)});
   con.forEach(c=>{if(!vistos.has(c.id)){L.push({k:'',nome:c.name||c.id,cid:'',uuid:c.id});vistos.add(c.id)}});
   const ids=new Set(con.map(c=>c.id));const R={};const fila=L.filter(l=>l.uuid&&ids.has(l.uuid));
-  let i=0;await Promise.all([0,1,2,3].map(async()=>{while(i<fila.length){const l=fila[i++];try{R[l.uuid]=await ponte('/loja/status?loja='+encodeURIComponent(l.uuid))}catch(e){R[l.uuid]={falha:true,codigo:0}}}}));
+  if(SITE){try{const all=await ponteReq('/lojas/status',{ids:fila.map(l=>l.uuid)});Object.assign(R,all||{})}catch(e){fila.forEach(l=>R[l.uuid]={falha:true,codigo:0,texto:e.message})}}else{let i=0;await Promise.all([0,1,2,3].map(async()=>{while(i<fila.length){const l=fila[i++];try{R[l.uuid]=await ponte('/loja/status?loja='+encodeURIComponent(l.uuid))}catch(e){R[l.uuid]={falha:true,codigo:0}}}}))}
   const d=$('#dia').value;
   L.forEach(l=>{l.sit=conxSit(l.uuid&&ids.has(l.uuid)?R[l.uuid]:null);l.av=sAv.has(l.uuid);l.an=sAn.has(l.uuid);l.fi=sFi.has(l.uuid);let x=null;if(l.k){for(const z of linhas)if(z.chave===l.k&&(!d||z.data<=d)&&(!x||z.data>x.data))x=z}l.dd=x?x.data:'';l.ped=x?+x.ped||0:0;l.fat=x?+x.fat||0:0;l.canc=x?(x.canc!=null&&x.canc!==''?+x.canc||0:(x.txCanc!=null?Math.round((+x.txCanc||0)*(+x.ped||0)):0)):0});
   try{const pr=await ponte('/pedidos/resumo');if(pr&&pr.ativo&&pr.lojas){L.forEach(l=>{const v=l.uuid&&pr.lojas[l.uuid];if(v){l.ped=v.pedidos;l.canc=v.cancelados;l.fat=v.faturamento;l.dd=pr.dia;l.vivo=true}})}}catch(e){}
@@ -494,7 +494,7 @@ function inicio(){
     +bem.slice(0,10).map(x=>at('v',`<b>${esc(x.loja)}</b> subiu <span class="pos">${pctS(x.v)}</span><div class="pl">${esc(x.plat)} · ${brl0(x.fat)} vs ${brl0(x.b.fat)}</div>`,x)).join('');
   const aviso=semDados?`<div class="box semDados"><div><b>Sem dados ainda para ${fmtD(d)}</b><div class="pl">A planilha ainda não recebeu os números desse dia. Os cartões abaixo ficam vazios até chegar.</div></div>${ultComp&&ultComp!==d?`<button class="atBtn" id="irUlt">Ver ${fmtD(ultComp)}</button>`:''}</div>`:'';
   const SD='<span class="semD">Sem dados</span>';
-  $('#page').innerHTML=`<div class="hello"><h2>Olá, Jhonatan!</h2><p>Resumo das suas lojas ${p==='99Food'?'da 99Food':'do iFood'} em ${fmtD(d)}.</p></div>${aviso}
+  $('#page').innerHTML=`<div class="hello"><h2>Olá, ${esc((n=>n?n[0].toUpperCase()+n.slice(1):'gestor')(((EU&&EU.nome)||'').trim().split(/\s+/)[0]))}!</h2><p>Resumo das suas lojas ${p==='99Food'?'da 99Food':'do iFood'} em ${fmtD(d)}.</p></div>${aviso}
   <div class="cards">${card('Pedidos do dia',semDados?SD:nf(ped),semDados?'':vs(vp))}${card('Faturamento do dia',semDados?SD:brl0(fat),semDados?'':vs(vf))}${card('Lojas que caíram 20%+',semDados||!comB.length?'—':caiu.length,semDados?'':bem.length+' subiram 10%+',caiu.length>0)}${card('Desconto dado',semDados?'—':brl0(dsc),fd>0?pct(dsc/fd)+' do faturamento':'')}${card('Lojas sem pedido',semDados?'—':zero.length,semDados?'':L.length+' lojas com dados',zero.length>0)}${p==='iFood'?card('Lojas acompanhadas',Object.keys(conc).length,'concorrência iFood'):''}</div>
   <div class="box"><h3>Faturamento por dia</h3><p class="d">Todas as lojas, separado por plataforma. Clique numa barra para ver o dia.</p>${grafDias(p)}</div>
   <div class="row2"><div class="box"><div class="atHead"><h3>Precisa de atenção</h3><span class="pl">${(alertas.match(/atRow/g)||[]).length} itens</span></div>${alertas||'<p class="note">Nada precisa de atenção agora.</p>'}</div>
@@ -1479,7 +1479,7 @@ function limparDados(){try{Object.keys(localStorage).filter(k=>k.startsWith('gv1
 function sairApp(msg){TOKEN=null;EU=null;try{localStorage.removeItem('bm_token');localStorage.removeItem('bm_eu')}catch(e){}limparDados();telaLogin('entrar',msg)}
 function aplicaPapel(){const mestre=EU&&EU.papel==='mestre';
   document.querySelectorAll('.soMestre,[data-so-mestre]').forEach(b=>b.style.display=mestre?'':'none');
-  if(SITE)document.querySelectorAll('.nav[data-p="conexoes"],.nav[data-p="captacao"],.nav[data-p="integracoes"]').forEach(b=>b.style.display='none');
+  if(SITE)document.querySelectorAll('.nav[data-p="captacao"],.nav[data-p="integracoes"]').forEach(b=>b.style.display='none');
   const eb=$('#euBox');if(eb)eb.innerHTML=EU?`<div class="euNome">${esc(EU.nome||EU.email)}</div><div class="euMail">${esc(EU.email)} · ${mestre?'Gestor mestre':'Gestor'}</div><button type="button" id="btSair">Sair</button>`:'';
   const bs=$('#btSair');if(bs)bs.onclick=()=>{if(confirm('Sair do BM Gestão?'))sairApp('Você saiu.')};
   if(!mestre&&['integrar','integracoes','gestores'].includes(pagina)){pagina='inicio'}}
