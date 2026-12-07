@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796670820222';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796671235870';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -902,7 +902,7 @@ function linkIfood(nome,end,uuid){const p=String(end||'').split(',').map(x=>x.tr
 /* ---------- Integrações do iFood dentro da página da loja ---------- */
 async function blocoIntegracoes(uuid,nome){const B=$('#ifInt');if(!B)return;const M=$('#ifMsg'),P=$('#ifPan');
   if(!uuid){M.textContent='Sem o ID desta loja no iFood: não dá para conectar por aqui.';return}
-  let I;try{await ponte('/status');I=await ponte('/integracoes')}catch(e){M.innerHTML='A ponte com o iFood não está ligada. Abra o app pelo ícone <b>BM Gestao - Lojas</b>.';return}
+  let I;try{await ponte('/status');I=await ponte('/integracoes'+(Date.now()-(window.__intFresh||0)<180000?'?t='+Date.now():''))}catch(e){M.innerHTML='A ponte com o iFood não está ligada. Abra o app pelo ícone <b>BM Gestao - Lojas</b>.';return}
   if(!B.isConnected)return;
   let viaApp=null;try{const LL=await ponte('/lojas');viaApp=arr(LL).find(z=>z.id===uuid)}catch(e){}
   const con=k=>{const l=arr((I[k]||{}).lojas).find(z=>z.id===uuid);if(l)return l;
@@ -922,7 +922,7 @@ async function blocoIntegracoes(uuid,nome){const B=$('#ifInt');if(!B)return;cons
     P.querySelector('[data-ab]').onclick=()=>window.open(v.link,'_blank');
     P.querySelector('[data-cp]').onclick=async e=>{try{await navigator.clipboard.writeText(v.userCode);e.target.textContent='Copiado!'}catch(x){}};
     P.querySelector('[data-ok]').onclick=async()=>{const c=P.querySelector('[data-cd]').value.trim();if(!c){alert('Cole o código de autorização.');return}P.querySelector('[data-ms]').textContent='Concluindo…';
-      try{const r=await ponte('/vinculo/concluir',{userCode:v.userCode,authorizationCode:c,loja:uuid,nome:(NOVA&&NOVA.id===uuid?NOVA.nome:nome)},k);delete PEND[uuid+'|'+k];P.innerHTML='';PC.clear();try{Object.keys(localStorage).filter(x=>x.startsWith('bm_pc_')).forEach(x=>localStorage.removeItem(x))}catch(e){}if(NOVA&&NOVA.id===uuid){limparDados();carregar();novaLoja(NOVA)}else if(pagina==='loja')pLoja();else blocoIntegracoes(uuid,nome)}catch(e){delete PEND[uuid+'|'+k];P.querySelector('[data-ms]').innerHTML='❌ '+esc(e.message)+' <button data-nv>Gerar código novo</button>';P.querySelector('[data-nv]').onclick=()=>codigo(k,true)}}}
+      try{const r=await ponte('/vinculo/concluir',{userCode:v.userCode,authorizationCode:c,loja:uuid,nome:(NOVA&&NOVA.id===uuid?NOVA.nome:nome)},k);delete PEND[uuid+'|'+k];P.innerHTML='';PC.clear();try{Object.keys(localStorage).filter(x=>x.startsWith('bm_pc_')).forEach(x=>localStorage.removeItem(x))}catch(e){}window.__intFresh=Date.now();{const ns=arr(r&&r.lojas);const add=ns.length?ns:[{id:uuid,name:nome}];const x=I[k]||(I[k]={configurado:true,lojas:[]});x.lojas=arr(x.lojas).concat(add.map(z=>({id:z.id,nome:z.name||nome,desde:'agora'})));PC.set('/integracoes',{v:I,ate:Date.now()+180000});pgGrava('/integracoes',I);const pi=B.querySelector(`[data-ip="${k}"]`);if(pi){pi.classList.add('ok');pi.classList.remove('no')}}if(NOVA&&NOVA.id===uuid){limparDados();carregar();novaLoja(NOVA)}else if(pagina==='loja')pLoja();else blocoIntegracoes(uuid,nome)}catch(e){delete PEND[uuid+'|'+k];P.querySelector('[data-ms]').innerHTML='❌ '+esc(e.message)+' <button data-nv>Gerar código novo</button>';P.querySelector('[data-nv]').onclick=()=>codigo(k,true)}}}
 }
 async function lojasDoApp(k){const I=await ponte('/integracoes');return arr((I[k]||{}).lojas)}
 function seletorLoja(ls,atual,id){return `<select id="${id}">${ls.map(l=>`<option value="${esc(l.id)}" ${l.id===atual?'selected':''}>${esc(l.nome||l.id)}</option>`).join('')}</select>`}
@@ -1130,8 +1130,18 @@ async function clkPassos(L,fila){const P=$('#clkPasso');if(!P)return;const nome=
 // Cola o link da loja no iFood -> abre a página dessa loja com as integrações para conectar.
 let NOVA=null;
 function novaAtalho(){return `<div class="box" id="novaAt"><div class="atHead"><h3>Conectar uma loja nova</h3></div><p class="d">Agora é pela <b>Página da loja</b>: cole o link da loja no iFood no campo do topo e a página dela abre com as integrações.</p><button class="pri" onclick="pagina='loja';lojaAba='geral';render();setTimeout(()=>{const i=document.getElementById('novaIn');if(i)i.focus()},100)">Ir para a Página da loja</button></div>`}
-function novaBarra(){return `<div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><b style="white-space:nowrap">Conectar uma loja nova</b><input id="novaIn" placeholder="Cole aqui o link da loja no iFood (https://www.ifood.com.br/delivery/…)" style="flex:1;min-width:300px"><span id="novaMsg" class="note"></span></div>`}
-function novaAbrir(v){const L=clkLer(v);const m=$('#novaMsg');if(!L){if(m)m.innerHTML=v.trim()?'<span class="neg">Não achei o código da loja nesse link.</span>':'';return}
+function novaBarra(){return `<div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><b style="white-space:nowrap">Conectar uma loja nova</b><input id="novaIn" placeholder="Cole o link da loja no iFood ou o ID da loja" style="flex:1;min-width:300px"><span id="novaMsg" class="note"></span></div>`}
+async function capIfoodPorId(id){try{
+  if(!(CAP.ifood&&CAP.ifood.porId)){let txt=null;
+    if(SITE){const st=JSON.parse(localStorage.getItem('bm_capinfo_SP')||'null')||await porteiro({acao:'capInfo',uf:'SP'});if(st&&st.partes&&st.partes.ifood)txt=await capSite('ifood',st)}
+    else{const r=await fetch(PONTE+'/captacao/ifood?uf=SP');if(r.ok)txt=await r.text()}
+    if(txt){const ix=capIfoodIdx(txt);if(ix&&ix.m){CAP.ifood=ix;CAP.extras=null}}}
+  return CAP.ifood&&CAP.ifood.porId?CAP.ifood.porId.get(String(id).toLowerCase())||null:null}catch(e){return null}}
+function novaAbrir(v){const m=$('#novaMsg');const t=String(v||'').trim();
+  if(/^\d{3,12}$/.test(t)){const c=cad.find(x=>x.plat==='iFood'&&String(x.id)===t);const k=c&&c.k;
+    if(k&&[...$('#lojaSel').options].some(o=>o.value===k)){NOVA=null;$('#lojaSel').value=k;lojaAba='geral';pagina='loja';render();return}
+    if(m)m.innerHTML='<span class="neg">Esse número não é de uma loja cadastrada. Para loja nova, cole o link da loja no iFood ou o ID longo (ex.: 2f21ab42-f64a-…).</span>';return}
+  const L=clkLer(v);if(!L){if(m)m.innerHTML=t?'<span class="neg">Não achei o ID da loja. Cole o link da loja no iFood ou o ID (ex.: 2f21ab42-f64a-…).</span>':'';return}
   // já cadastrada? abre a página dela
   const k=Object.keys(perf).find(x=>String(perf[x]['UUID']||'').toLowerCase()===L.id);
   if(k&&[...$('#lojaSel').options].some(o=>o.value===k)){NOVA=null;$('#lojaSel').value=k;lojaAba='geral';pagina='loja';render();return}
@@ -1141,17 +1151,22 @@ async function novaLoja(L){const pg=$('#page');
   if(!$('#novaNome'))pg.innerHTML=novaBarra()+'<div class="box"><div class="msg">Abrindo a loja…</div></div>';if($('#novaIn'))$('#novaIn').value=L.url||L.id;
   const [A,CD]=await Promise.all([ponte('/loja?loja='+L.id).catch(()=>null),ponte('/cardapio?loja='+L.id).catch(()=>null)]);
   if(NOVA!==L||pagina!=='loja')return;
-  const det=A&&A.detalhe||null,ad=det&&det.address||{};if(det&&det.name)L.nome=det.name;const nome=L.nome||('Loja '+L.id.slice(0,8));
+  const det=A&&A.detalhe||null,ad=det&&det.address||{};if(det&&det.name)L.nome=det.name;
+  const b=det?null:await capIfoodPorId(L.id);if(NOVA!==L||pagina!=='loja')return;
+  if(b){if(b.nome)L.nome=b.nome;if(!L.url&&b.url)L.url=b.url;if(!L.cid&&b.cid)L.cid=b.cid}
+  const nome=L.nome||('Loja '+L.id.slice(0,8));
   const fotos=[];arr(CD).forEach(c=>arr(c.categorias).forEach(cat=>arr(cat.items).forEach(it=>{if(it.imagePath&&fotos.length<8)fotos.push({u:IMGURL(it.imagePath),n:it.name})})));
   const nItens=arr(CD).reduce((t,c)=>t+arr(c.categorias).reduce((u,cat)=>u+arr(cat.items).length,0),0);
   const st=A&&A.status?arr(A.status)[0]||{}:null;const stTxt=st?(st.available?'Aberta agora':(st.message&&st.message.title)||'Fechada agora'):'';
   const cid=ad.city?ad.city.charAt(0)+ad.city.slice(1).toLowerCase()+(ad.state?' - '+ad.state:''):L.cid;
-  const endL=det?[ad.street,ad.district,cid].filter(Boolean).join(' · '):L.cid;
+  const endL=det?[ad.street,ad.district,cid].filter(Boolean).join(' · '):b?[String(b.end||'').split('|')[0].trim(),b.bai,b.cid].filter(Boolean).join(' · '):L.cid;
   const pill=(t,k)=>`<button class="ipill" data-ip="${k}" title="Clique para conectar ou gerenciar"><i></i>${t}</button>`;
   pg.innerHTML=novaBarra()+`<div class="box"><div class="lojaTopo"><div class="lojaCard">
     <div style="display:flex;gap:14px;align-items:flex-start">${fotos[0]?`<img class="lojaLogo" src="${esc(fotos[0].u)}" style="object-fit:cover">`:`<div class="lojaLogo">${esc(nome.slice(0,1))}</div>`}
      <div><div style="font-size:19px;font-weight:700;line-height:1.2">${esc(nome)} <span class="tag t-gray">nova</span></div><div class="note" style="margin-top:4px">${esc(endL||'')}</div><div class="note">iFood ID ${esc(L.id)}</div></div></div>
-    <div class="lojaInfo"><div><span>Situação</span><b>${esc(stTxt||'—')}</b></div><div><span>Ticket médio</span><b>${det&&det.averageTicket?brl(det.averageTicket):'—'}</b></div><div style="grid-column:1/-1"><span>Razão social</span><b>${esc(det&&det.corporateName||'—')}</b></div><div style="grid-column:1/-1"><span>Cardápio</span><b>${CD?nItens+' itens':'—'}</b></div></div>
+    ${det?`<div class="lojaInfo"><div><span>Situação</span><b>${esc(stTxt||'—')}</b></div><div><span>Ticket médio</span><b>${det.averageTicket?brl(det.averageTicket):'—'}</b></div><div style="grid-column:1/-1"><span>Razão social</span><b>${esc(det.corporateName||'—')}</b></div><div style="grid-column:1/-1"><span>Cardápio</span><b>${CD?nItens+' itens':'—'}</b></div></div>`
+     :b?`<div class="lojaInfo"><div><span>Categoria</span><b>${esc(b.cat||'—')}</b></div><div><span>Avaliação</span><b>${b.nota!=null?String(b.nota).replace('.',',')+' de 5'+(b.nav!=null?' · '+nf(b.nav):''):'—'}</b></div><div><span>Telefone</span><b>${esc(b.tel||'—')}</b></div><div><span>Rede</span><b>${esc(b.fr||'—')}</b></div></div><div class="note">Dados da base de lojas do iFood (Captação). Os dados completos chegam pela API quando a loja liberar o Cardápio e operação.</div>`
+     :`<div class="note">Esta loja ainda não aparece na nossa base (ela cobre São Paulo). Os dados completos aparecem assim que a loja liberar o <b>Cardápio e operação</b>.</div>`}
     <div class="lojaLinks">${L.url?`<a href="${esc(L.url)}" target="_blank">Ver no iFood</a>`:''}<a href="https://portal.ifood.com.br/home/?restaurantUUID=${esc(L.id)}" target="_blank">Portal do Parceiro</a></div>
     <label class="note" style="display:block">Nome da loja no BM Gestão <input id="novaNome" value="${esc(nome)}" style="min-width:260px"></label>
     <div class="lojaInt" id="ifInt"><b>Integrações iFood</b><div>${pill('Cardápio e operação','cardapio')}${pill('Faturamento','analytics')}${pill('Avaliações','avaliacoes')}${pill('Financeiro','financeiro')}${pill('Pedidos ao vivo','pedidos')}</div><div class="note" id="ifMsg">Clique em uma integração para conectar esta loja.</div><div id="ifPan"></div></div>
@@ -1313,15 +1328,15 @@ function capCsv(txt){ // CSV com aspas; detecta ; ou , (linhas sem aspas vão pe
 function capIfoodIdx(txt){ // monta CNPJ -> dados do iFood a partir do CSV do base de mercado
   const R=capCsv(txt);if(R.length<2)return null;const H=R[0].map(h=>capNorm(h).trim());
   const col=(...ns)=>{for(const n of ns){const i=H.findIndex(h=>h===n);if(i>=0)return i}for(const n of ns){const i=H.findIndex(h=>h.includes(n));if(i>=0)return i}return -1};
-  const c={cnpj:col('cnpj'),nome:col('restaurante','nome'),cat:col('categoria'),fr:col('franquia','rede'),nota:col('avaliacao','nota','estrelas'),nav:col('n de avaliacoes','numero de avaliacoes','avaliacoes'),cid:col('cidade'),bai:col('bairro'),tel:col('telefone'),novo:col('is_new','novo','tempo de cadastro'),url:col('ifood_url'),lat:H.findIndex(h=>h==='latitude'||h==='lat'),lng:H.findIndex(h=>h==='longitude'||h==='lng'||h==='lon'),ent:col('entrega ifood','entrega'),sup:col('super restaurante','super'),end:col('endereco')};
+  const c={mid:H.indexOf('merchant_id'),cnpj:col('cnpj'),nome:col('restaurante','nome'),cat:col('categoria'),fr:col('franquia','rede'),nota:col('avaliacao','nota','estrelas'),nav:col('n de avaliacoes','numero de avaliacoes','avaliacoes'),cid:col('cidade'),bai:col('bairro'),tel:col('telefone'),novo:col('is_new','novo','tempo de cadastro'),url:col('ifood_url'),lat:H.findIndex(h=>h==='latitude'||h==='lat'),lng:H.findIndex(h=>h==='longitude'||h==='lng'||h==='lon'),ent:col('entrega ifood','entrega'),sup:col('super restaurante','super'),end:col('endereco')};
   if(c.cnpj<0)return {erro:'O arquivo não tem a coluna CNPJ. Exporte pelo botão "Exportar CSV completo" do Food Market.'};
   if(c.nav===c.nota)c.nav=H.findIndex((h,i)=>i!==c.nota&&h.includes('avalia'));
-  const m=new Map(),NVC=new Map();const num=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
+  const m=new Map(),NVC=new Map(),pid=new Map();const num=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
   const numN=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
-  for(let i=1;i<R.length;i++){const r=R[i];const cj=String(r[c.cnpj]||'').replace(/\D/g,'').padStart(14,'0');if(cj==='00000000000000')continue;
+  for(let i=1;i<R.length;i++){const r=R[i];const cj=String(r[c.cnpj]||'').replace(/\D/g,'').padStart(14,'0');
     const g=k=>c[k]>=0?r[c[k]]:'';const nv0=g('novo');let nv=NVC.get(nv0);if(nv===undefined){nv=capNorm(nv0);NVC.set(nv0,nv)}
-    m.set(cj,{nome:g('nome'),cat:g('cat'),fr:g('fr'),nota:numN(g('nota')),nav:num(g('nav')),tel:g('tel'),novo:nv?(/sim|novo|true|1/.test(nv)?true:/nao|antigo|false|0/.test(nv)?false:null):null,lat:numN(g('lat')),lng:numN(g('lng')),ent:g('ent'),sup:g('sup'),url:g('url'),cid:g('cid'),bai:g('bai'),end:g('end')})}
-  return {m,colunas:R[0],linhas:R.length-1}
+    const ent={mid:c.mid>=0?String(r[c.mid]||'').toLowerCase():'',nome:g('nome'),cat:g('cat'),fr:g('fr'),nota:numN(g('nota')),nav:num(g('nav')),tel:g('tel'),novo:nv?(/sim|novo|true|1/.test(nv)?true:/nao|antigo|false|0/.test(nv)?false:null):null,lat:numN(g('lat')),lng:numN(g('lng')),ent:g('ent'),sup:g('sup'),url:g('url'),cid:g('cid'),bai:g('bai'),end:g('end')};if(cj!=='00000000000000')m.set(cj,ent);if(ent.mid)pid.set(ent.mid,ent)}
+  return {m,porId:pid,colunas:R[0],linhas:R.length-1}
 }
 /* no site a base vem do servidor em partes (gzip) e fica guardada no navegador para abrir rápido nas próximas vezes */
 function capIdb(){return new Promise((ok,err)=>{const r=indexedDB.open('bmcap',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)})}
