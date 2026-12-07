@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796668141999';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796668477181';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1180,15 +1180,19 @@ function sobre(){$('#page').innerHTML=`<div class="box"><h3>De onde vêm os núm
 /* ---------- CAPTAÇÃO (base pública do CNPJ + lista do iFood exportada do base de mercado) ---------- */
 let CAP={uf:'SP',base:null,ifood:null,ifMap:null,st:null,f:{cid:[],bai:[],cat:[],avMin:'',avMax:'',esMin:'',esMax:'',tempo:'',soIfood:true,tel:'',busca:''},pg:0,mapa:null,coords:null,carregando:false,msg:''};
 const CAP_CATS=[['Pizza',/pizz/],['Hambúrguer',/burg|hamb|smash/],['Marmita',/marmit|quentinh|refei[cç]|comida caseira|self.?service|prato feito|\bpf\b/],['Japonesa',/sushi|japon|temaki|oriental|yakisoba/],['Açaí',/a[cç]a[ií]/],['Doces & Bolos',/doce|bolo|confeit|brigad|sobremes|cake/],['Padaria',/padaria|panific|p[aã]es/],['Pastel',/pastel|pastelaria/],['Carnes & Churrasco',/churras|espet|grill|carne|costela|parrilla/],['Árabe',/esfi[hr]|arabe|árabe|kebab|shawarma/],['Lanches',/lanch|dog|sandu[ií]ch|x-?tudo|beirute|salgad/]];
-const capNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const capNorm=s=>{s=String(s||'');return /[^\x00-\x7f]/.test(s)?s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase():s.toLowerCase()};
 function capCat(nome,cnae){const t=capNorm(nome);for(const[c,re]of CAP_CATS)if(re.test(t))return c;if(cnae==='5620104')return 'Marmita';if(cnae==='5611203')return 'Lanches';if(cnae==='4721102'||cnae==='1091102')return 'Padaria';if(cnae==='5620102')return 'Eventos & Buffet';return 'Restaurante'}
-function capCsv(txt){ // CSV simples com aspas; detecta ; ou ,
-  const pri=txt.slice(0,txt.indexOf('\n'));const sep=(pri.match(/;/g)||[]).length>(pri.match(/,/g)||[]).length?';':',';
-  const rows=[];let row=[],cel='',q=false;
-  for(let i=0;i<txt.length;i++){const c=txt[i];
-    if(q){if(c==='"'){if(txt[i+1]==='"'){cel+='"';i++}else q=false}else cel+=c}
-    else if(c==='"')q=true;else if(c===sep){row.push(cel);cel=''}else if(c==='\n'){row.push(cel.replace(/\r$/,''));rows.push(row);row=[];cel=''}else cel+=c}
-  if(cel||row.length){row.push(cel);rows.push(row)}
+function capCsv(txt){ // CSV com aspas; detecta ; ou , (linhas sem aspas vão pelo caminho rápido)
+  const nl=txt.indexOf('\n');const pri=txt.slice(0,nl<0?txt.length:nl);const sep=(pri.match(/;/g)||[]).length>(pri.match(/,/g)||[]).length?';':',';
+  const rows=[];const L=txt.length;let i=0;
+  while(i<L){let j=txt.indexOf('\n',i);if(j<0)j=L;const line=txt.slice(i,j);
+    if(line.indexOf('"')<0){rows.push((line.charCodeAt(line.length-1)===13?line.slice(0,-1):line).split(sep));i=j+1;continue}
+    if((line.split('"').length-1)%2===0){const ln=line.charCodeAt(line.length-1)===13?line.slice(0,-1):line;const ps=ln.split(sep),row=[];
+      for(let a=0;a<ps.length;a++){let p=ps[a];if(p.charCodeAt(0)===34){while((p.split('"').length-1)%2===1&&a+1<ps.length)p+=sep+ps[++a];p=p.slice(1,p.charCodeAt(p.length-1)===34?-1:undefined).replace(/""/g,'"')}row.push(p)}
+      rows.push(row);i=j+1;continue}
+    const row=[];let cel='',q=false,k=i;
+    for(;k<L;k++){const c=txt[k];if(q){if(c==='"'){if(txt[k+1]==='"'){cel+='"';k++}else q=false}else cel+=c}else if(c==='"')q=true;else if(c===sep){row.push(cel);cel=''}else if(c==='\n')break;else cel+=c}
+    row.push(cel.replace(/\r$/,''));rows.push(row);i=k+1}
   return rows}
 function capIfoodIdx(txt){ // monta CNPJ -> dados do iFood a partir do CSV do base de mercado
   const R=capCsv(txt);if(R.length<2)return null;const H=R[0].map(h=>capNorm(h).trim());
@@ -1196,10 +1200,10 @@ function capIfoodIdx(txt){ // monta CNPJ -> dados do iFood a partir do CSV do ba
   const c={cnpj:col('cnpj'),nome:col('restaurante','nome'),cat:col('categoria'),fr:col('franquia','rede'),nota:col('avaliacao','nota','estrelas'),nav:col('n de avaliacoes','numero de avaliacoes','avaliacoes'),cid:col('cidade'),bai:col('bairro'),tel:col('telefone'),novo:col('is_new','novo','tempo de cadastro'),url:col('ifood_url'),lat:H.findIndex(h=>h==='latitude'||h==='lat'),lng:H.findIndex(h=>h==='longitude'||h==='lng'||h==='lon'),ent:col('entrega ifood','entrega'),sup:col('super restaurante','super'),end:col('endereco')};
   if(c.cnpj<0)return {erro:'O arquivo não tem a coluna CNPJ. Exporte pelo botão "Exportar CSV completo" do Food Market.'};
   if(c.nav===c.nota)c.nav=H.findIndex((h,i)=>i!==c.nota&&h.includes('avalia'));
-  const m=new Map();const num=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
+  const m=new Map(),NVC=new Map();const num=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
   const numN=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
   for(let i=1;i<R.length;i++){const r=R[i];const cj=String(r[c.cnpj]||'').replace(/\D/g,'').padStart(14,'0');if(cj==='00000000000000')continue;
-    const g=k=>c[k]>=0?r[c[k]]:'';const nv=capNorm(g('novo'));
+    const g=k=>c[k]>=0?r[c[k]]:'';const nv0=g('novo');let nv=NVC.get(nv0);if(nv===undefined){nv=capNorm(nv0);NVC.set(nv0,nv)}
     m.set(cj,{nome:g('nome'),cat:g('cat'),fr:g('fr'),nota:numN(g('nota')),nav:num(g('nav')),tel:g('tel'),novo:nv?(/sim|novo|true|1/.test(nv)?true:/nao|antigo|false|0/.test(nv)?false:null):null,lat:numN(g('lat')),lng:numN(g('lng')),ent:g('ent'),sup:g('sup'),url:g('url'),cid:g('cid'),bai:g('bai'),end:g('end')})}
   return {m,colunas:R[0],linhas:R.length-1}
 }
@@ -1223,14 +1227,17 @@ async function capPreBaixar(){try{if(!SITE||!TOKEN||CAP.base||CAP.carregando)ret
     await Promise.all([0,1,2].map(async()=>{while(i<n){const k=i++;const r=await porteiro({acao:'capParte',uf:CAP.uf,tipo:t,n:k,v:st.versao});if(!r.ok)throw 0;partes[k]=new Uint8Array(await (await fetch('data:application/octet-stream;base64,'+r.b64)).arrayBuffer())}}));
     if(await capIdbGet(t+'_'+CAP.uf+'_'+st.versao))continue;try{const db=await capIdb();db.transaction('p','readwrite').objectStore('p').put(new Blob(partes),t+'_'+CAP.uf+'_'+st.versao)}catch(e){}capIdbLimpa(t,t+'_'+CAP.uf+'_'+st.versao)}}}catch(e){}}
 async function capIdbLimpa(tipo,fica){try{const db=await capIdb();const os=db.transaction('p','readwrite').objectStore('p');const r=os.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(String(k).startsWith(tipo+'_'+CAP.uf+'_')&&k!==fica)os.delete(k)})}catch(e){}}
-{let feito=false;const t=setInterval(async()=>{if(feito||!SITE)return clearInterval(t);if(!TOKEN)return;feito=true;clearInterval(t);await capPreBaixar()},10000)}
+{let feito=false;const t=setInterval(async()=>{if(feito||!SITE)return clearInterval(t);if(!TOKEN)return;feito=true;clearInterval(t);await capPreBaixar();
+  const forte=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)>=4;
+  if(forte&&!CAP.base&&!CAP.carregando)(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>{if(!CAP.base&&!CAP.carregando)capCarregar()})},10000)}
 async function capCarregar(){
   if(CAP.carregando)return;CAP.carregando=true;CAP.msg='';
   try{CAP.st=SITE?await capInfoRapido():await ponte('/captacao/status?uf='+CAP.uf)}catch(e){CAP.st=null;CAP.msg='A ponte do app não respondeu ('+e.message+'). Feche e abra o BM Gestão de novo.'}
   if(CAP.st&&CAP.st.temBase&&!CAP.base){try{const j=SITE?JSON.parse(await capSite('base',CAP.st)):await (await fetch(PONTE+'/captacao/dados?uf='+CAP.uf)).json();const ci={};j.cols.forEach((c,i)=>ci[c]=i);
-      CAP.base={mes:j.mes,gerado:j.gerado,rows:j.rows.map(r=>{const o={};for(const k in ci)o[k]=r[ci[k]];o.cat=capCat((o.fantasia||'')+' '+(o.razao||''),o.cnaeHit===o.cnae?o.cnae:o.cnaeHit);o.nomeV=o.fantasia||o.razao||'(sem nome)';return o})}}catch(e){CAP.msg='Não consegui ler a base: '+e.message}}
+      const ks=Object.keys(ci),ix=ks.map(k=>ci[k]),rows=new Array(j.rows.length);for(let a=0;a<j.rows.length;a++){const r=j.rows[a],o={};for(let b=0;b<ks.length;b++)o[ks[b]]=r[ix[b]];o.cat=capCat((o.fantasia||'')+' '+(o.razao||''),o.cnaeHit===o.cnae?o.cnae:o.cnaeHit);o.nomeV=o.fantasia||o.razao||'(sem nome)';rows[a]=o;j.rows[a]=null;if(a%25000===24999)await new Promise(ok=>setTimeout(ok,0))}CAP.base={mes:j.mes,gerado:j.gerado,rows}}catch(e){CAP.msg='Não consegui ler a base: '+e.message}}
   if(!CAP.ifood){try{if(SITE){if(CAP.st&&CAP.st.partes&&CAP.st.partes.ifood)CAP.ifood=capIfoodIdx(await capSite('ifood',CAP.st))}else{const r=await fetch(PONTE+'/captacao/ifood?uf='+CAP.uf);if(r.ok){const t=await r.text();CAP.ifood=capIfoodIdx(t)}}}catch(e){}}
-  if(!CAP.coords){try{const r=await fetch('https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv');const t=await r.text();const R=capCsv(t);const H=R[0];const iS=H.indexOf('siafi_id'),iLa=H.indexOf('latitude'),iLo=H.indexOf('longitude');CAP.coords={};R.slice(1).forEach(r=>{if(r[iS])CAP.coords[String(r[iS]).padStart(4,'0')]=[+r[iLa],+r[iLo]]})}catch(e){CAP.coords={}}}
+  if(!CAP.coords){try{const g=JSON.parse(localStorage.getItem('bm_coords')||'null');if(g&&Object.keys(g).length>1000)CAP.coords=g}catch(e){}}
+  if(!CAP.coords){try{const r=await fetch('https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv');const t=await r.text();const R=capCsv(t);const H=R[0];const iS=H.indexOf('siafi_id'),iLa=H.indexOf('latitude'),iLo=H.indexOf('longitude');CAP.coords={};R.slice(1).forEach(r=>{if(r[iS])CAP.coords[String(r[iS]).padStart(4,'0')]=[+r[iLa],+r[iLo]]});try{localStorage.setItem('bm_coords',JSON.stringify(CAP.coords))}catch(e){}}catch(e){CAP.coords={}}}
   CAP.carregando=false;if(pagina==='captacao')captacao()
 }
 function capExtras(){ // lojas do iFood (base de mercado) cujo CNPJ nao esta na base filtrada da Receita
