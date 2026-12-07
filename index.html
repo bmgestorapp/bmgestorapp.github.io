@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796658627417';(function(){if(window.__FRESH)return;var U='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796660586121';(function(){if(window.__FRESH)return;var U='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1196,12 +1196,22 @@ function capIfoodIdx(txt){ // monta CNPJ -> dados do iFood a partir do CSV do ba
     m.set(cj,{nome:g('nome'),cat:g('cat'),fr:g('fr'),nota:numN(g('nota')),nav:num(g('nav')),tel:g('tel'),novo:nv?(/sim|novo|true|1/.test(nv)?true:/nao|antigo|false|0/.test(nv)?false:null):null,lat:numN(g('lat')),lng:numN(g('lng')),ent:g('ent'),sup:g('sup'),url:g('url'),cid:g('cid'),bai:g('bai'),end:g('end')})}
   return {m,colunas:R[0],linhas:R.length-1}
 }
+/* no site a base vem do servidor em partes (gzip) e fica guardada no navegador para abrir rápido nas próximas vezes */
+function capIdb(){return new Promise((ok,err)=>{const r=indexedDB.open('bmcap',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)})}
+async function capIdbGet(k){try{const db=await capIdb();return await new Promise(ok=>{const t=db.transaction('p').objectStore('p').get(k);t.onsuccess=()=>ok(t.result||null);t.onerror=()=>ok(null)})}catch(e){return null}}
+async function capIdbPut(k,v){try{const db=await capIdb();const tx=db.transaction('p','readwrite');tx.objectStore('p').clear();tx.objectStore('p').put(v,k)}catch(e){}}
+async function capSite(tipo,st){const uf=CAP.uf,n=(st.partes||{})[tipo]||0,chave=tipo+'_'+uf+'_'+st.versao;
+  let gz=await capIdbGet(chave);
+  if(!gz){const partes=new Array(n);let feitas=0;const el=()=>document.querySelector('#capProg');
+    let i=0;await Promise.all([0,1,2].map(async()=>{while(i<n){const k=i++;const r=await porteiro({acao:'capParte',uf,tipo,n:k});if(!r.ok)throw new Error(r.erro||'falha ao baixar a base');const bin=atob(r.b64);const u=new Uint8Array(bin.length);for(let x=0;x<bin.length;x++)u[x]=bin.charCodeAt(x);partes[k]=u;feitas++;const e=el();if(e)e.textContent='Baixando '+(tipo==='base'?'a base de estabelecimentos':'a lista do iFood')+': '+feitas+' de '+n+' partes…'}}));
+    gz=new Blob(partes);if(tipo==='base'){try{const db=await capIdb();const tx=db.transaction('p','readwrite');tx.objectStore('p').put(gz,chave)}catch(e){}}else{try{const db=await capIdb();db.transaction('p','readwrite').objectStore('p').put(gz,chave)}catch(e){}}}
+  const ds=gz.stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(ds).text()}
 async function capCarregar(){
   if(CAP.carregando)return;CAP.carregando=true;CAP.msg='';
-  try{CAP.st=await ponte('/captacao/status?uf='+CAP.uf)}catch(e){CAP.st=null;CAP.msg='A ponte do app não respondeu ('+e.message+'). Feche e abra o BM Gestão de novo.'}
-  if(CAP.st&&CAP.st.temBase&&!CAP.base){try{const r=await fetch(PONTE+'/captacao/dados?uf='+CAP.uf);const j=await r.json();const ci={};j.cols.forEach((c,i)=>ci[c]=i);
+  try{CAP.st=SITE?await porteiro({acao:'capInfo',uf:CAP.uf}):await ponte('/captacao/status?uf='+CAP.uf)}catch(e){CAP.st=null;CAP.msg='A ponte do app não respondeu ('+e.message+'). Feche e abra o BM Gestão de novo.'}
+  if(CAP.st&&CAP.st.temBase&&!CAP.base){try{const j=SITE?JSON.parse(await capSite('base',CAP.st)):await (await fetch(PONTE+'/captacao/dados?uf='+CAP.uf)).json();const ci={};j.cols.forEach((c,i)=>ci[c]=i);
       CAP.base={mes:j.mes,gerado:j.gerado,rows:j.rows.map(r=>{const o={};for(const k in ci)o[k]=r[ci[k]];o.cat=capCat((o.fantasia||'')+' '+(o.razao||''),o.cnaeHit===o.cnae?o.cnae:o.cnaeHit);o.nomeV=o.fantasia||o.razao||'(sem nome)';return o})}}catch(e){CAP.msg='Não consegui ler a base: '+e.message}}
-  if(!CAP.ifood){try{const r=await fetch(PONTE+'/captacao/ifood?uf='+CAP.uf);if(r.ok){const t=await r.text();CAP.ifood=capIfoodIdx(t)}}catch(e){}}
+  if(!CAP.ifood){try{if(SITE){if(CAP.st&&CAP.st.partes&&CAP.st.partes.ifood)CAP.ifood=capIfoodIdx(await capSite('ifood',CAP.st))}else{const r=await fetch(PONTE+'/captacao/ifood?uf='+CAP.uf);if(r.ok){const t=await r.text();CAP.ifood=capIfoodIdx(t)}}}catch(e){}}
   if(!CAP.coords){try{const r=await fetch('https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv');const t=await r.text();const R=capCsv(t);const H=R[0];const iS=H.indexOf('siafi_id'),iLa=H.indexOf('latitude'),iLo=H.indexOf('longitude');CAP.coords={};R.slice(1).forEach(r=>{if(r[iS])CAP.coords[String(r[iS]).padStart(4,'0')]=[+r[iLa],+r[iLo]]})}catch(e){CAP.coords={}}}
   CAP.carregando=false;if(pagina==='captacao')captacao()
 }
@@ -1297,8 +1307,8 @@ function capFiltrosHtml(){
   ${M?'':'<p class="note">Para usar avaliações, estrelas e "cadastrado no iFood", importe a lista de lojas do iFood no topo da página.</p>'}`}
 function captacao(){
   const P=$('#page');
-  if(!CAP.st&&!CAP.carregando){P.innerHTML='<div class="msg">Carregando a base de captação…</div>';capCarregar();return}
-  if(CAP.carregando){P.innerHTML='<div class="msg">Carregando a base de captação… (a base de SP é grande, pode levar alguns segundos)</div>';return}
+  if(!CAP.st&&!CAP.carregando){P.innerHTML='<div class="msg">Carregando a base de captação…<div id="capProg" class="note" style="margin-top:8px"></div></div>';capCarregar();return}
+  if(CAP.carregando){P.innerHTML='<div class="msg">Carregando a base de captação… (a base de SP é grande; na primeira vez no site pode levar 1 minuto, depois abre rápido)<div id="capProg" class="note" style="margin-top:8px"></div></div>';return}
   const st=CAP.st&&CAP.st.status;const rodando=st&&!st.fim;const M=CAP.ifood&&CAP.ifood.m;
   let h=CAPCSS+`<div class="capCard"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">Captação de clientes — Food Market</h3></div>
   <div class="ctl" style="margin:0"><button id="capBaixar" ${rodando?'disabled':''}>${CAP.base?'Atualizar base da Receita':'Baixar base de '+CAP.uf}</button><label style="padding:8px 12px;border-radius:10px;cursor:pointer;background:#fff;border:1px solid var(--line);font-size:13px">Importar lista do iFood (CSV) <input type="file" id="capCsv" accept=".csv,text/csv" style="display:none"></label></div></div>`;
@@ -1371,9 +1381,9 @@ function capRefiltros(abrir){ // redesenha só o quadro de filtros (sem aplicar)
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.capMs'))document.querySelectorAll('.capMs.open').forEach(x=>x.classList.remove('open'))});
 function capEventos(rodando){
-  const b=$('#capBaixar');if(b)b.onclick=async()=>{if(!confirm('Baixar a base pública do CNPJ da Receita Federal para '+CAP.uf+'? São cerca de 7 GB de download (os arquivos são apagados depois de filtrados). Leva de 20 a 60 minutos.'))return;try{await ponte('/captacao/iniciar',{uf:CAP.uf});CAP.st=null;capCarregar()}catch(e){alert('Não consegui iniciar: '+e.message)}};
+  const b=$('#capBaixar');if(b&&SITE)b.onclick=()=>alert('No site a base já vem pronta e atualizada pela BM Gestão.');else if(b)b.onclick=async()=>{if(!confirm('Baixar a base pública do CNPJ da Receita Federal para '+CAP.uf+'? São cerca de 7 GB de download (os arquivos são apagados depois de filtrados). Leva de 20 a 60 minutos.'))return;try{await ponte('/captacao/iniciar',{uf:CAP.uf});CAP.st=null;capCarregar()}catch(e){alert('Não consegui iniciar: '+e.message)}};
   const fi=$('#capCsv');if(fi)fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;const t=await fl.text();const ix=capIfoodIdx(t);if(!ix||ix.erro){alert(ix?ix.erro:'Arquivo vazio.');return}
-    try{await fetch(PONTE+'/captacao/ifood?uf='+CAP.uf,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:t})}catch(e){alert('Importei, mas não consegui guardar no computador: '+e.message)}
+    if(!SITE)try{await fetch(PONTE+'/captacao/ifood?uf='+CAP.uf,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:t})}catch(e){alert('Importei, mas não consegui guardar no computador: '+e.message)}
     CAP.ifood=ix;CAP.extras=null;CAP.f.noIfood='sim';CAP.p=null;alert(nf(ix.linhas)+' lojas do iFood importadas.');captacao()};
   const d=$('#capDet');if(d)d.ontoggle=()=>{CAP.detAberto=d.open};
   if($('#capAnt')){$('#capAnt').onclick=()=>{CAP.pg--;captacao()};$('#capProx').onclick=()=>{CAP.pg++;captacao()}}
@@ -1485,7 +1495,7 @@ function limparDados(){try{Object.keys(localStorage).filter(k=>k.startsWith('gv1
 function sairApp(msg){TOKEN=null;EU=null;try{localStorage.removeItem('bm_token');localStorage.removeItem('bm_eu')}catch(e){}limparDados();telaLogin('entrar',msg)}
 function aplicaPapel(){const mestre=EU&&EU.papel==='mestre';
   document.querySelectorAll('.soMestre,[data-so-mestre]').forEach(b=>b.style.display=mestre?'':'none');
-  if(SITE)document.querySelectorAll('.nav[data-p="captacao"]').forEach(b=>b.style.display='none');
+  if(SITE)document.querySelectorAll('.nav[data-p="nenhuma"]').forEach(b=>b.style.display='none');
   const eb=$('#euBox');if(eb)eb.innerHTML=EU?`<div class="euNome">${esc(EU.nome||EU.email)}</div><div class="euMail">${esc(EU.email)} · ${mestre?'Gestor mestre':'Gestor'}</div><button type="button" id="btSair">Sair</button>`:'';
   const bs=$('#btSair');if(bs)bs.onclick=()=>{if(confirm('Sair do BM Gestão?'))sairApp('Você saiu.')};
   if(!mestre&&['integrar','integracoes','gestores'].includes(pagina)){pagina='inicio'}}
