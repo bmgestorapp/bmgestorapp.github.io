@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796662625854';(function(){if(window.__FRESH)return;var U='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796665206252';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||j.versao===window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok)return;var h=a.html.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>');document.open();document.write(h);document.close()})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1481,14 +1481,16 @@ function ligaBusca(inp,sel){const semAc=t=>String(t||'').normalize('NFD').replac
 ligaBusca('#lojaBusca','#lojaSel');ligaBusca('#lojaBusca99','#lojaSel99');
 document.addEventListener('click',e=>{const b=e.target.closest('.bars .b[data-d]');if(b&&pagina==='inicio'){$('#dia').value=b.dataset.d;render()}});
 /* ---------- ACESSO: login, convites e gestores (porteiro no Google Apps Script) ---------- */
-const PORTEIRO_PADRAO='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';
+const PORTEIRO_GOOGLE='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';
+const PORTEIRO_PADRAO='https://bm-gestao.digitalbm-info.workers.dev'; /* servidor rápido no Cloudflare; se falhar, usa o Google direto */
 const urlPorteiro=()=>{try{return localStorage.getItem('bm_porteiro')||PORTEIRO_PADRAO}catch(e){return PORTEIRO_PADRAO}};
 let EU=null,TOKEN=null,ultAtiv=Date.now();
 try{TOKEN=localStorage.getItem('bm_token');EU=JSON.parse(localStorage.getItem('bm_eu')||'null')}catch(e){}
 async function porteiro(q,semToken){
   const u=urlPorteiro();if(!u||u.startsWith('__'))throw new Error('Porteiro ainda não configurado.');
-  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(semToken?q:{...q,token:TOKEN})});
-  const j=await r.json();
+  const corpo=JSON.stringify(semToken?q:{...q,token:TOKEN});
+  const ir=url=>fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:corpo}).then(r=>r.json());
+  let j;try{j=await ir(u)}catch(e){if(u===PORTEIRO_GOOGLE)throw e;j=await ir(PORTEIRO_GOOGLE)}
   if(!j.ok&&/^SESSAO/.test(j.erro||'')){sairApp(j.erro.replace(/^SESSAO:\s*/,''));throw new Error(j.erro)}
   return j}
 function limparDados(){try{Object.keys(localStorage).filter(k=>k.startsWith('gv1_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
@@ -1555,7 +1557,7 @@ async function gestores(){const pg=$('#page');$('#sub').textContent='Convide, ap
   const nomeL=k=>(cad.find(c=>c.k===k)||{}).nome||k;
   const ST={ativo:['Ativo','t-green'],pendente:['Aguardando aprovação','t-gold'],convidado:['Convite enviado','t-gray']};
   const chk=(sel)=>`<div class="lsLojas">${lojasOp.map(c=>`<label><input type="checkbox" value="${esc(c.k)}" ${sel.includes(c.k)?'checked':''}> ${esc(c.nome)} <span class="pl">${esc(c.plat)}</span></label>`).join('')}</div>`;
-  const caixaSite=`<div class="box"><div class="atHead"><h3>Site do BM Gestão</h3></div><p class="d">É o endereço que os gestores usam. ${SITE?'':'Depois de mudanças no app, clique em <b>Publicar no site</b> para o site ficar igual.'}</p><div class="convLink">${esc(urlPorteiro())}</div>${SITE?'':'<button class="pri" id="pubSite">Publicar no site</button> '}<span class="pl" id="pubMsg"></span></div>`;
+  const caixaSite=`<div class="box"><div class="atHead"><h3>Site do BM Gestão</h3></div><p class="d">É o endereço que os gestores usam. ${SITE?'':'Depois de mudanças no app, clique em <b>Publicar no site</b> para o site ficar igual.'}</p><div class="convLink">https://bmgestorapp.github.io</div>${SITE?'':'<button class="pri" id="pubSite">Publicar no site</button> '}<span class="pl" id="pubMsg"></span></div>`;
   const caixaIf=`<div class="box"><div class="atHead"><h3>Chave do iFood para o site</h3><span class="pl" id="ifEst">…</span></div><p class="d">Escolha o app, cole o Client ID e o Client Secret dele (iFood Developer → Meus aplicativos) e salve. A chave fica guardada só no seu Google e ninguém consegue ver.</p><div class="pl" id="ifApps" style="margin-bottom:8px"></div><form id="ifF" class="gcF"><label class="lgCampo"><span>App do iFood</span><select id="ifApp"><option value="lojas">BM Gestao - Lojas (cardápio e lojas)</option><option value="financeiro">BM Gestao - Financeiro (repasses e conciliação)</option><option value="analytics">BM Gestao - Analytics (faturamento)</option><option value="pedidos">BM Gestao - Pedidos (pedidos ao vivo)</option></select></label><label class="lgCampo"><span>Client ID</span><input id="ifId" name="bm-if-cid" autocomplete="off" required></label><label class="lgCampo"><span>Client Secret</span><input id="ifSec" name="bm-if-sec" type="password" autocomplete="new-password" required></label><button class="pri" type="submit">Salvar chave</button><span class="pl" id="ifMsg"></span></form></div>`;
   pg.innerHTML=caixaSite+caixaIf+`<div class="box"><div class="atHead"><h3>Convidar gestor</h3></div><p class="d">O gestor recebe um código, cria a senha e o autenticador no computador dele, e só entra depois que você aprovar.</p>
     <form id="gcF" class="gcF"><label class="lgCampo"><span>Nome</span><input id="gcN"></label><label class="lgCampo"><span>E-mail</span><input id="gcE" type="email" required></label>
