@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796734959979';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796735167863';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1374,22 +1374,21 @@ async function favoritar(id,nome,bt){if(bt){bt.disabled=true;bt.textContent='Fav
   catch(e){alert(e.message);if(bt){bt.disabled=false;bt.textContent='★ Favoritar'}}}
 function favUuid(c){const pf=perf[c.k]||{};return String(c.uuid||pf['UUID']||'').toLowerCase()||(/^if-[0-9a-f-]{36}$/.test(c.k)?c.k.slice(3):'')}
 async function favCompleta(vis,temAval){
-  let G={};try{G=JSON.parse(localStorage.getItem('bm_favx')||'{}')||{}}catch(x){}const grava=()=>{try{localStorage.setItem('bm_favx',JSON.stringify(G))}catch(x){}};
-  const poe=(u,k,h,cor)=>document.querySelectorAll(`[data-fx="${k}"][data-fu="${u}"]`).forEach(e=>{e.innerHTML=h;if(cor)e.style.color=cor});
+  let G={};try{G=JSON.parse(localStorage.getItem('bm_favx2')||'{}')||{}}catch(x){}const grava=()=>{try{localStorage.setItem('bm_favx2',JSON.stringify(G))}catch(x){}};
+  const poe=(u,k,h,cor)=>document.querySelectorAll(`[data-fx="${k}"][data-fu="${u}"]`).forEach(e=>{e.innerHTML=h;e.style.color=cor||'inherit'});
   const txPaus=n=>n+' produto'+(n===1?'':'s')+' pausado'+(n===1?'':'s');
   const txNota=(n,q)=>esc(Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})+' de 5'+(q?' · '+nf(q):''));
-  const mostra=l=>{const g=G[l.uuid];if(!g)return;if(!l.cat&&g.cat)poe(l.uuid,'cat',esc(g.cat));if((l.nota==null||l.nota==='')&&g.nota!=null)poe(l.uuid,'nota',txNota(g.nota,g.nav));if(l.paus==null&&g.paus!=null)poe(l.uuid,'paus',txPaus(g.paus),g.paus?'#b45309':'inherit')};
-  const alvo=vis.filter(l=>l.uuid&&(!l.cat||l.nota==null||l.nota===''||l.paus==null));alvo.forEach(mostra);
-  // 1) base de mercado (rápido)
-  try{await capIfoodPorId('x');const B=CAP.ifood&&CAP.ifood.porId;if(B)alvo.forEach(l=>{const e=B.get(l.uuid);if(!e)return;const g=G[l.uuid]=G[l.uuid]||{};if(e.cat&&!g.cat)g.cat=e.cat;if(e.nota!=null&&g.nota==null){g.nota=e.nota;g.nav=e.nav}mostra(l)})}catch(x){}
-  // 2) direto do iFood, só para as lojas conectadas e com informação faltando (guarda por 3 horas)
-  const velho=g=>!g||!g.em||Date.now()-g.em>3*3600e3;
-  const fila=alvo.filter(l=>l.con&&velho(G[l.uuid])).slice(0,40);let i=0;
-  const um=async()=>{while(i<fila.length&&pagina==='favoritas'){const l=fila[i++];const g=G[l.uuid]=G[l.uuid]||{};
+  // as lojas conectadas mostram sempre o que vem do iFood
+  const mostra=l=>{const g=G[l.uuid];if(!g)return;if(g.cat)poe(l.uuid,'cat',esc(g.cat));if(g.paus!=null)poe(l.uuid,'paus',txPaus(g.paus),g.paus?'#b45309':'inherit');
+    if(g.nota!=null)poe(l.uuid,'nota',txNota(g.nota,g.nav));else if(l.nota!=null&&l.nota!=='')poe(l.uuid,'nota',txNota(l.nota,l.nav)+' <span class="note" title="O iFood só libera a nota pelo app de Avaliações. Conecte a loja em Avaliações para ver a nota direto do iFood.">(planilha)</span>')};
+  const lojas=vis.filter(l=>l.uuid&&l.con);lojas.forEach(mostra);
+  const velho=g=>!g||!g.em||Date.now()-g.em>3600e3;
+  const fila=lojas.filter(l=>velho(G[l.uuid]));let i=0;
+  const um=async()=>{while(i<fila.length&&pagina==='favoritas'){const l=fila[i++];const g={};
     try{const cd=arr(await ponte('/cardapio?loja='+encodeURIComponent(l.uuid)));let n=0;cd.forEach(c=>arr(c.categorias).forEach(cat=>arr(cat.items).forEach(it=>{if(it.status!=='AVAILABLE')n++})));g.paus=n}catch(x){}
-    if(!g.cat){try{const A=await ponte('/loja?loja='+encodeURIComponent(l.uuid));const d=(A&&A.detalhe)||{};const t=String(d.mainCuisine&&(d.mainCuisine.name||d.mainCuisine)||d.description||'').split(/[.\n]/)[0].trim();if(t)g.cat=t.length>40?t.slice(0,40)+'…':t}catch(x){}}
-    if(g.nota==null&&temAval&&temAval(l.uuid)){try{const r=await ponte('/avaliacoes/resumo?loja='+encodeURIComponent(l.uuid),null,'avaliacoes');if(r&&r.score!=null){g.nota=+r.score;g.nav=r.totalReviewsCount||r.validReviewsCount||null}}catch(x){}}
-    g.em=Date.now();grava();mostra(l)}};
+    try{const A=await ponte('/loja?loja='+encodeURIComponent(l.uuid));const d=(A&&A.detalhe)||{};const t=String(d.mainCuisine&&(d.mainCuisine.name||d.mainCuisine)||d.description||'').split(/[.\n]/)[0].trim();if(t)g.cat=t.length>40?t.slice(0,40)+'…':t}catch(x){}
+    if(temAval&&temAval(l.uuid)){try{const r=await ponte('/avaliacoes/resumo?loja='+encodeURIComponent(l.uuid),null,'avaliacoes');if(r&&r.score!=null){g.nota=+r.score;g.nav=r.totalReviewsCount||r.validReviewsCount||null}}catch(x){}}
+    g.em=Date.now();G[l.uuid]=g;grava();mostra(l)}};
   await Promise.all([um(),um(),um()]);grava()}
 async function favoritas(){const pg=$('#page');$('#sub').textContent='';const blF=await baseLojas();
   const lojas=cad.filter(c=>c.plat==='iFood').map(c=>{const pf=perf[c.k]||{},cc=conc[c.k]||{},cd=card[c.k];return {k:c.k,nome:c.nome,uuid:favUuid(c),logo:pf['Logo']||(blF&&blF.porId.get(favUuid(c))||{}).logo||'',end:pf['Endereço']||cc['Cidade']||'',cat:cc['Categoria']||'',nota:cc['Nota'],nav:cc['Avaliações 90 dias'],paus:cd?cd.itens.filter(x=>x.st==='Pausado').length:null}});
