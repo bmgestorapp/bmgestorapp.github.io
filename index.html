@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796760606509';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796764601464';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1594,11 +1594,13 @@ async function card99(){const pg=$('#page');$('#sub').textContent='API oficial d
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${c99Lojas.length?`<select id="c9Sel">${opts}</select>`:'<span class="pl">Nenhuma loja da 99 ligada ainda.</span>'}<button id="c9Sync">Sincronizar com a 99</button></div>
     <button class="pdPub${c99Conta()?' on':''}" id="c9Pub" ${c99Conta()?'':'disabled'}>Publicar na 99${c99Conta()?' ('+c99Conta()+')':''}</button></div>
     <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Adicionar loja da 99 pelo AppShopID</summary><div class="ctl" style="margin-top:8px"><input id="c9Novo" placeholder="AppShopID da loja (ex.: bmteste01)"><button class="pri" id="c9Add">Adicionar</button> <span class="pl" id="c9AddM"></span></div></details>
+    ${c99Loja?`<details style="margin-top:6px" id="c9CpD"><summary class="note" style="cursor:pointer">📋 Copiar cardápio do iFood para esta loja</summary><div class="ctl" style="margin-top:8px"><input id="c9CpL" placeholder="Cole o link da loja no iFood (ifood.com.br/delivery/...)" style="min-width:320px"><button class="pri" id="c9CpB">Ler cardápio</button></div><div id="c9CpR" class="note" style="margin-top:8px"></div></details>`:''}
     <div class="note" id="c9Msg" style="margin-top:8px">${c99Msg}</div></div><div id="c9Corpo"></div>`;
   const sel=$('#c9Sel');if(sel)sel.onchange=()=>{c99Loja=sel.value;try{localStorage.setItem('bm_c99loja',c99Loja)}catch(e){}c99Dados=null;c99Msg='';card99()};
   $('#c9Sync').onclick=()=>{c99Dados=null;c99Msg='';c99Carrega(true)};
   $('#c9Add').onclick=async()=>{const v=$('#c9Novo').value.trim();if(!v)return;$('#c9AddM').textContent='Conferindo na 99…';try{const r=await p99('/lojas/adicionar',{app_shop_id:v},'');c99Lojas=null;c99Loja=r.app_shop_id;c99Dados=null;card99()}catch(e){$('#c9AddM').innerHTML='<span class="neg">'+esc(e.message)+'</span>'}};
   $('#c9Pub').onclick=c99Publica;
+  const cpB=$('#c9CpB');if(cpB)cpB.onclick=c99CopiaLe;
   if(c99Loja)c99Carrega(false)}
 async function c99Carrega(renovar){const C=$('#c9Corpo');if(!C)return;if(!c99Dados){C.innerHTML='<div class="box">Lendo o cardápio na 99…</div>';try{c99Dados=await p99('/cardapio',renovar?{renovar:1}:{})}catch(e){C.innerHTML=`<div class="box"><b>Não consegui ler o cardápio.</b><p class="d">${esc(e.message)}${/limit|frequen|1 ?min/i.test(e.message)?'<br>A 99 só deixa ler o cardápio 1 vez por minuto. Espere um pouco e clique em Sincronizar.':''}</p></div>`;return}}c99Corpo()}
 function c99Item(it){const p=c99Pend.precos[it.app_item_id],st=c99Pend.status[it.app_item_id];return {de:p?p.price:it.price,por:p?p.activity_price:(it.activity_price??null),st:st||it.status,mud:!!(p||st)}}
@@ -1621,6 +1623,54 @@ function c99Corpo(){const C=$('#c9Corpo');if(!C||!c99Dados)return;const D=c99Dad
     alvo.forEach(it=>{const a=c99Item(it);const ajusta=x=>op==='mais'?x+Math.round(v*100):op==='menos'?x-Math.round(v*100):Math.round(x*(1+v/100));const por=ajusta(a.por!=null?a.por:a.de);if(por<=0)return;let de=a.por!=null?a.de:null;if(de!=null&&de<=por)de=ajusta(de);if(de!=null&&de<=por)de=null;c99Pend.precos[it.app_item_id]={price:de!=null?de:por,activity_price:de!=null?por:null};n++});c99PendGrava();c99Corpo();c99Barra();$('#c9Msg').textContent=n+' preço(s) mudado(s). Clique em Publicar na 99 para enviar.'};
   c99Barra()}
 function c99Barra(){const b=$('#c9Pub');if(!b)return;const n=c99Conta();b.disabled=!n;b.classList.toggle('on',!!n);b.textContent='Publicar na 99'+(n?' ('+n+')':'')}
+// ---- Copiar cardápio do iFood para a 99 ----
+let c99Cp=null;
+function c99DoIfood(cats){const cents=v=>Math.round(+v*100);const av=[];const items=[],cs=[],gr={},subs={};let pri=1;
+  const cat=(cats||[]).find(c=>c.contexto==='DEFAULT'&&c.status==='AVAILABLE')||(cats||[])[0];if(!cat)throw new Error('O iFood não devolveu cardápio para essa loja.');
+  const dias=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+  (cat.categorias||[]).slice(0,20).forEach((c,ci)=>{const ids=[];if(c.template&&c.template!=='DEFAULT')av.push('Categoria "'+c.name+'" é do tipo '+c.template+' no iFood: confira como ficou na 99.');
+    (c.items||[]).forEach(it=>{const id='if-'+it.id;const v=it.price||{};let de=cents(v.originalValue||v.value),por=v.originalValue?cents(v.value):null;
+      if(por!=null&&!(por<=de*0.99)){av.push(it.name+': "de/por" inválido para a 99, vai só por R$ '+(por/100).toFixed(2).replace('.',','));de=por;por=null}
+      const o={app_item_id:id,item_name:String(it.name||'').slice(0,180),price:de,status:it.status==='AVAILABLE'&&c.status==='AVAILABLE'?1:2,priority:pri++,is_sold_separately:true};
+      if(por!=null)o.activity_price=por;if(it.description)o.short_desc=String(it.description).slice(0,1500);if(it.imagePath)o.head_img=it.imagePath;
+      if((it.shifts||[]).some(x=>x.startTime!=='00:00'||x.endTime!=='23:59'||dias.some(d=>!x[d])))av.push(it.name+': tem horário restrito no iFood (na 99 fica o dia todo).');
+      const gids=[];(it.optionGroups||[]).forEach(g=>{const gid='if-'+g.id;gids.push(gid);if(gr[gid])return;const mx=Math.max(g.max||1,g.min||0);
+        gr[gid]={app_modifier_group_id:gid,modifier_group_name:String(g.name||'').slice(0,100),is_required:g.min>0?1:2,quantity_min_permitted:g.min||0,quantity_max_permitted:mx,buy_mode:mx>1?1:0,is_hide:0,app_mg_items:[]};
+        (g.options||[]).forEach(op=>{const oid='if-op-'+op.id;const p=cents((op.price||{}).value||0);
+          if(!subs[oid]){subs[oid]={app_item_id:oid,item_name:String(op.name||'').slice(0,180),price:p,status:op.status==='AVAILABLE'?1:2,priority:100000+Object.keys(subs).length,is_sold_separately:false};if(op.description)subs[oid].short_desc=String(op.description).slice(0,1500);if(op.imagePath)subs[oid].head_img=op.imagePath}
+          const x={app_item_id:oid,price:p};if(mx>1)x.purchase_limit=mx;gr[gid].app_mg_items.push(x)})});
+      if(gids.length)o.app_modifier_group_ids=gids;items.push(o);ids.push(id)});
+    if(ids.length)cs.push({app_category_id:'if-'+c.id,category_name:String(c.name||'').slice(0,100),priority:ci+1,app_item_ids:ids})});
+  if((cat.categorias||[]).length>20)av.push('O iFood tem '+cat.categorias.length+' categorias; a 99 aceita 20. Vieram as 20 primeiras.');
+  if(!cs.length)throw new Error('O cardápio do iFood veio vazio.');
+  const mgs=Object.values(gr).filter(g=>g.app_mg_items.length);const sb=Object.values(subs);cs[cs.length-1].app_item_ids.push(...sb.map(x=>x.app_item_id));
+  return {menu:{menus:[{app_menu_id:'if-menu-'+c99Loja,menu_name:'Cardápio',app_category_ids:cs.map(c=>c.app_category_id)}],categories:cs,items:items.concat(sb),modifier_groups:mgs},avisos:av,principais:items,grupos:mgs,opcoes:sb.length};}
+async function c99CopiaLe(){const R=$('#c9CpR');const link=$('#c9CpL').value.trim();const m=link.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if(!m){R.innerHTML='<span class="neg">Não achei o código da loja nesse link. Cole o link inteiro da página da loja no iFood.</span>';return}
+  const uid=m[0].toLowerCase();R.textContent='Procurando a loja no BM Gestão…';
+  try{const ls=await ponte('/lojas');const arr=Array.isArray(ls)?ls:(ls.body||[]);const lj=(Array.isArray(arr)?arr:[]).find(x=>String(x.id).toLowerCase()===uid);
+    if(!lj){R.innerHTML='<span class="neg">Essa loja do iFood não está ligada ao BM Gestão. Ligue a loja em "Conexões com o iFood" e tente de novo.</span>';return}
+    R.textContent='Lendo o cardápio de '+lj.name+' no iFood…';const cat=await ponte('/cardapio?loja='+uid);const c=c99DoIfood(Array.isArray(cat)?cat:(cat.body||cat));
+    const destino=((c99Lojas||[]).find(l=>l.app_shop_id===c99Loja)||{}).nome||c99Loja;c99Cp={orig:lj.name,destino,...c};
+    const P=c.principais;const promo=P.filter(i=>i.activity_price).length;const ex=P.slice(0,4).map(i=>esc(i.item_name)+': '+(i.activity_price?'de '+r99(i.price)+' por '+r99(i.activity_price):r99(i.price))).join('<br>');
+    R.innerHTML=`<div class="box" style="margin:0"><b>${esc(lj.name)} (iFood) → ${esc(destino)} (99)</b><br>
+      ${c.menu.categories.length} categorias · ${P.length} itens (${promo} com "de/por") · ${c.grupos.length} grupos de complementos · ${c.opcoes} opções · ${P.filter(i=>i.head_img).length} fotos<br>
+      <span class="pl">${c.menu.categories.map(x=>esc(x.category_name)).join(' · ')}</span><br><span class="pl">${ex}</span>
+      ${c.avisos.length?'<br>⚠️ '+c.avisos.map(esc).join('<br>⚠️ '):''}
+      <p class="neg" style="margin:8px 0 4px">O cardápio atual de ${esc(destino)} na 99 será substituído inteiro por este.</p>
+      <button class="pri" id="c9CpEnv">Enviar para ${esc(destino)}</button> <span id="c9CpSt" class="pl"></span></div>`;
+    $('#c9CpEnv').onclick=c99CopiaEnvia}catch(e){R.innerHTML='<span class="neg">'+esc(e.message)+'</span>'}}
+async function c99CopiaEnvia(){if(!c99Cp)return;if(!confirm('Substituir o cardápio inteiro de '+c99Cp.destino+' na 99 pelo cardápio de '+c99Cp.orig+' do iFood?'))return;
+  const st=$('#c9CpSt'),b=$('#c9CpEnv');b.disabled=true;const menu=JSON.parse(JSON.stringify(c99Cp.menu));
+  try{try{localStorage.setItem('bm_c99antes_'+c99Loja,JSON.stringify(await p99('/cardapio',{renovar:1})))}catch(e){}
+    const fotos=menu.items.filter(i=>i.head_img).map(i=>({id:i.app_item_id,url:i.head_img}));const urls={};let falhas=[];
+    for(let k=0;k<fotos.length;k+=20){st.textContent='Enviando fotos para a 99… '+Math.min(k,fotos.length)+' de '+fotos.length;const r=await p99('/imagens',{lista:fotos.slice(k,k+20)});Object.assign(urls,r.urls||{});falhas=falhas.concat(r.erros||[])}
+    menu.items.forEach(i=>{if(i.head_img){if(urls[i.app_item_id])i.head_img=urls[i.app_item_id];else delete i.head_img}});
+    st.textContent='Enviando o cardápio…';let r;for(let t=0;t<4;t++){try{r=await p99('/enviarCardapio',{cardapio:menu});break}catch(e){if(/10005|frequency/i.test(e.message)&&t<3){for(let s=60;s>0;s-=5){st.textContent='A 99 limita 2 envios a cada 2 minutos. Tentando de novo em '+s+'s…';await new Promise(z=>setTimeout(z,5000))}}else throw e}}
+    let msg='';for(let k=0;k<25;k++){await new Promise(z=>setTimeout(z,4000));try{const t=await p99('/tarefa',{taskId:r.taskID});msg=t.message;st.textContent='A 99 está processando… ('+msg+')';if(t.status===1||t.status===2||/success|fail/i.test(msg))break}catch(e){}}
+    if(/success/i.test(msg)){c99Msg='✅ Cardápio de '+esc(c99Cp.orig)+' enviado para '+esc(c99Cp.destino)+' às '+new Date().toLocaleTimeString('pt-BR')+'. As fotos passam pela análise da 99 e podem levar algumas horas para aparecer.'+(falhas.length?' ⚠️ '+falhas.length+' foto(s) não foram: '+esc(falhas.slice(0,3).join('; ')):'');c99Cp=null;c99Dados=null;card99()}
+    else{st.innerHTML='<span class="neg">A 99 respondeu: '+esc(msg||'sem resposta')+'</span>';b.disabled=false}
+  }catch(e){st.innerHTML='<span class="neg">Não enviou: '+esc(e.message)+'</span>';b.disabled=false}}
 async function c99Publica(){const n=c99Conta();if(!n)return;const itM={};((c99Dados||{}).items||[]).forEach(i=>itM[i.app_item_id]=i);
   const L=Object.entries(c99Pend.precos).map(([id,p])=>{const it=itM[id]||{};return `${it.item_name||id}: ${it.activity_price!=null?'de '+r99(it.price)+' por '+r99(it.activity_price):r99(it.price)} → ${p.activity_price!=null?'de '+r99(p.price)+' por '+r99(p.activity_price):r99(p.price)}`}).concat(Object.entries(c99Pend.status).map(([id,s])=>`${(itM[id]||{}).item_name||id}: ${s===2?'pausar':'ativar'}`));
   if(!confirm(`Publicar ${n} alteração(ões) na 99?\n\n`+L.slice(0,15).join('\n')+(L.length>15?`\n… e mais ${L.length-15}`:'')+(Object.keys(c99Pend.precos).length||Object.keys(c99Pend.grupos).length?'\n\nA 99 recebe o cardápio inteiro e leva alguns segundos para processar.':'')))return;
