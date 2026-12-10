@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796921875906';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796922650744';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1672,14 +1672,14 @@ function c99Corpo(){const C=$('#c9Corpo');if(!C||!c99Dados)return;const D=c99Dad
 function c99Barra(){const b=$('#c9Pub');if(!b)return;const n=c99Conta();b.disabled=!n;b.classList.toggle('on',!!n);b.textContent='Publicar na 99'+(n?' ('+n+')':'')}
 // ---- Página: Ligar lojas da 99 ----
 let lig99Ult=0;
-async function ligar99(){const pg=$('#page');$('#sub').textContent='Autorize na 99 e a loja aparece aqui sozinha';
+async function ligar99(){const pg=$('#page');$('#sub').textContent='Autorize na 99 e ligue uma loja de cada vez';
   pg.innerHTML=`<div class="box" style="max-width:760px">
     <h3 style="margin-top:0">Ligar uma loja da 99 ao BM Gestão</h3>
     <ol style="line-height:1.9;margin:0 0 14px 18px;padding:0">
       <li>Clique em <b>Abrir autorização da 99</b> (no Chrome logado na conta da 99 que tem as lojas).</li>
       <li>Na 99, escolha a loja no campo de cima → <b>Confirmar autorização e continuar</b>.</li>
       <li>Marque a loja → <b>Autorizar</b> → <b>Confirmar</b>.</li>
-      <li>Volte para esta página. A loja é ligada sozinha e aparece na lista abaixo.</li></ol>
+      <li>Volte para esta página e clique em <b>Ligar esta loja</b> só na loja que você quer.</li></ol>
     <button class="pri" id="lgAbre" style="font-size:16px;padding:12px 22px">🔗 Abrir autorização da 99</button>
     <p class="neg" style="margin:12px 0 0">Atenção: se a loja usa outro sistema integrado à 99, ligar ao BM Gestão pode desligar o outro.</p>
     <p class="note" style="margin:8px 0 0">A loja está em outra conta da 99? <a href="#" id="lgCopia">Copiar link para o dono da loja</a> <span id="lgCopM"></span></p></div>
@@ -1692,17 +1692,28 @@ async function c99Link(abrir){const M=$('#lgCopM');const w=abrir?window.open('ab
     else{try{await navigator.clipboard.writeText(r.url);M.textContent='✅ Link copiado. Ele vale por pouco tempo.'}catch(e){M.innerHTML='<input style="width:300px" value="'+esc(r.url)+'" onclick="this.select()">'}}
   }catch(e){if(w)w.close();alert('Não consegui gerar o link: '+e.message)}}
 function c99Slug(n){return String(n||'loja').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,30)||'loja'}
+let lig99Q='';
 async function lig99Sinc(forcar){const L=$('#lgLista');if(!L)return;lig99Ult=Date.now();
   try{const a=await p99('/autorizadas',{},'');let lig=[];try{lig=await p99('/lojas',{renovar:1},'')}catch(e){}
-    const usados=new Set(lig.map(l=>l.app_shop_id).filter(Boolean));const novas=[];
-    for(const x of a.filter(x=>!x.vinculada)){let id=c99Slug(x.nome);while(usados.has(id))id+=String(Math.floor(Math.random()*10));usados.add(id);
-      L.innerHTML='<span class="pl">Ligando '+esc(x.nome||x.shop_id)+'…</span>';
-      try{await p99('/vincular',{shop_id:x.shop_id,app_shop_id:id,nome:x.nome||id},'');novas.push(x.nome||id)}catch(e){novas.push('❌ '+(x.nome||x.shop_id)+': '+e.message)}}
-    if(novas.length){c99Lojas=null;try{lig=await p99('/lojas',{renovar:1},'')}catch(e){}}
-    const vistos=new Set();const linhas=lig.filter(l=>l.app_shop_id&&!vistos.has(l.app_shop_id)&&vistos.add(l.app_shop_id)).map(l=>`<tr><td>✅ ${esc(l.nome||l.app_shop_id)}</td><td style="text-align:right"><button data-rep="${esc(l.app_shop_id)}">Replicar cardápio</button> <button data-car="${esc(l.app_shop_id)}">Ver cardápio</button></td></tr>`);
-    L.innerHTML=(novas.length?'<p class="pos" style="margin:0 0 8px">Ligadas agora: '+novas.map(esc).join(', ')+'</p>':'')+(linhas.length?'<table class="tb" style="width:100%">'+linhas.join('')+'</table>':'<span class="pl">Nenhuma loja ligada ainda.</span>');
-    L.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{c99Loja=b.dataset.rep;pagina='rep99';render()});
-    L.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{c99Loja=b.dataset.car;c99Dados=null;pagina='card99';render()});
+    const usados=new Set(lig.map(l=>l.app_shop_id).filter(Boolean));
+    const vistos=new Set();const ligadas=lig.filter(l=>l.app_shop_id&&!vistos.has(l.app_shop_id)&&vistos.add(l.app_shop_id));
+    const livres=a.filter(x=>!x.vinculada);
+    const nq=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    const desenha=()=>{const q=nq(lig99Q);
+      const l1=ligadas.filter(l=>!q||nq(l.nome||l.app_shop_id).includes(q)).map(l=>`<tr><td>✅ ${esc(l.nome||l.app_shop_id)}</td><td style="text-align:right;white-space:nowrap"><button data-rep="${esc(l.app_shop_id)}">Replicar cardápio</button> <button data-car="${esc(l.app_shop_id)}">Ver cardápio</button> <button data-des="${esc(l.app_shop_id)}" data-nome="${esc(l.nome||l.app_shop_id)}">Desligar</button></td></tr>`);
+      const l2=livres.filter(x=>!q||nq(x.nome).includes(q)).map(x=>`<tr><td>${esc(x.nome||x.shop_id)}</td><td style="text-align:right"><button class="pri" data-lig="${esc(x.shop_id)}" data-nome="${esc(x.nome||'')}">Ligar esta loja</button></td></tr>`);
+      L.innerHTML=`<div class="ctl" style="margin-bottom:10px"><input id="lgQ" placeholder="🔍 Buscar loja" value="${esc(lig99Q)}" style="flex:1;min-width:260px"></div>
+        <p style="margin:0 0 6px"><b>Lojas ligadas (${ligadas.length})</b></p>${l1.length?'<table class="tb" style="width:100%">'+l1.join('')+'</table>':'<span class="pl">Nenhuma.</span>'}
+        <p style="margin:16px 0 6px"><b>Autorizadas, ainda não ligadas (${livres.length})</b></p><p class="note" style="margin:0 0 6px">Ligue uma de cada vez. Atenção: ligar ao BM Gestão pode desconectar outro sistema (PDV) que a loja use na 99.</p>${l2.length?'<table class="tb" style="width:100%">'+l2.join('')+'</table>':'<span class="pl">Nenhuma.</span>'}`;
+      const qi=$('#lgQ');qi.oninput=e=>{lig99Q=e.target.value;const p=e.target.selectionStart;desenha();const n=$('#lgQ');n.focus();n.setSelectionRange(p,p)};
+      L.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{c99Loja=b.dataset.rep;pagina='rep99';render()});
+      L.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{c99Loja=b.dataset.car;c99Dados=null;pagina='card99';render()});
+      L.querySelectorAll('[data-lig]').forEach(b=>b.onclick=async()=>{const nome=b.dataset.nome;if(!confirm('Ligar "'+nome+'" ao BM Gestão?\n\nSe essa loja usa outro sistema (PDV) na 99, ele pode ser desconectado.'))return;
+        let id=c99Slug(nome);while(usados.has(id))id+=String(Math.floor(Math.random()*10));b.disabled=true;b.textContent='Ligando…';
+        try{await p99('/vincular',{shop_id:b.dataset.lig,app_shop_id:id,nome:nome||id},'');usados.add(id);c99Lojas=null;lig99Sinc(true)}catch(e){b.disabled=false;b.textContent='Ligar esta loja';alert('Não ligou: '+e.message)}});
+      L.querySelectorAll('[data-des]').forEach(b=>b.onclick=async()=>{if(!confirm('Desligar "'+b.dataset.nome+'" do BM Gestão?\n\nA loja continua funcionando normal na 99; só sai do nosso app.'))return;b.disabled=true;b.textContent='Desligando…';
+        try{await p99('/desvincular',{},b.dataset.des);c99Lojas=null;lig99Sinc(true)}catch(e){b.disabled=false;b.textContent='Desligar';alert('Não desligou: '+e.message)}});};
+    desenha();
   }catch(e){L.innerHTML='<span class="neg">'+esc(e.message)+'</span>'}}
 window.addEventListener('focus',()=>{if(pagina==='ligar99'&&Date.now()-lig99Ult>5000)lig99Sinc(false)});
 // ---- Página: Replicar cardápio (iFood → 99) ----
