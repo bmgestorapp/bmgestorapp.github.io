@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796909110339';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1796920063702';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -370,7 +370,8 @@ function mescla99(){if(!api99||!api99.length)return;const porNome={};linhas.filt
     const v={ped:r.ped,fat:r.fat,liq:r.liq,desc:r.desc,canc:r.canc,txCanc:r.txCanc,pagos:r.ped,fonte:'api'};
     if(ex)Object.assign(ex,v);else linhas.push({data:r.data,plat:'99Food',chave:ch,loja:r.nome,...v})});
   dias=[...new Set(linhas.map(x=>x.data))].sort()}
-function montar(){lerEstado();if(!lig99)setTimeout(lig99Carrega,300);if(api99&&api99.length&&!linhas.some(x=>x.fonte==='api'))mescla99();else if(!api99)setTimeout(()=>api99Resumo(false),500);
+function em99(){return ['loja99','card99','rep99','ligar99'].includes(pagina)||(pagina==='inicio'&&($('#plat')||{}).value==='99Food')}
+function montar(){lerEstado();if(em99()){if(!lig99)setTimeout(lig99Carrega,300);if(!api99)setTimeout(()=>api99Resumo(false),500)}if(api99&&api99.length&&!linhas.some(x=>x.fonte==='api'))mescla99();
   const atual=$('#dia').value;
   $('#dia').innerHTML=dias.slice().reverse().map(d=>`<option value="${d}">${fmtD(d)}</option>`).join('');
   if(atual&&dias.includes(atual)&&window.__diaOk)$('#dia').value=atual;else{window.__diaOk=1;const pp=$('#plat').value;const comp=dias.filter(dd=>linhas.some(x=>x.data===dd&&(!pp||x.plat===pp)&&(x.ped>0||x.fat>0)));if(comp.length)$('#dia').value=comp[comp.length-1]}
@@ -386,7 +387,7 @@ function doDia(d,p){const b7=menos7(d);const base={};linhas.filter(x=>x.data===b
   return linhas.filter(x=>x.data===d&&(!p||x.plat===p)).map(x=>{const b=base[x.chave];const v=b&&b.fat>0?x.fat/b.fat-1:null;return{...x,b,v,dpct:x.fat>0&&x.desc!=null&&x.desc!==''?x.desc/x.fat:null}})}
 const soma=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
 const TIT={card99:'Cardápio (99Food)',rep99:'Replicar cardápio (iFood → 99Food)',ligar99:'Ligar lojas da 99Food',favoritas:'Favoritas',gestores:'Gestores e acessos',conexoes:'Conexões com o iFood',pedidos:'Pedidos em tempo real',loja99:'Página da loja',inicio:'Resumo do dia',loja:'Página da loja',periodo:'Vendas 7 e 30 dias (iFood)',integrar:'Integrar nova loja',cardapio:'Cardápio (iFood)',editor:'Cardápio',integracoes:'Configurar apps do iFood (API)',faturamento:'Faturamento e indicadores (API do iFood)',avaliacoes:'Avaliações e respostas',financeiro:'Financeiro (API do iFood)',lojas:'Vendas do dia',analytics:'Analytics',restaurante:'Restaurante e concorrência',trading:'Evolução (Trading)',novos:'Novos restaurantes',ranking:'Ranking das minhas lojas',sobre:'Como os números são calculados',captacao:'Captação de clientes'};
-function render(){EMB=null;salvaEstado();
+function render(){try{if(em99()&&typeof TOKEN!=='undefined'&&TOKEN){if(!lig99&&!lig99Busy)setTimeout(lig99Carrega,50);if(!api99&&!api99Busy)setTimeout(()=>api99Resumo(false),80)}}catch(e){}EMB=null;salvaEstado();
   const pl=$('#plat').value;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.p===(pagina==='editor'?'cardapio':pagina)&&(!b.dataset.plat||b.dataset.plat===pl)));
   $('#titulo').textContent=(['inicio','lojas','analytics'].includes(pagina)?$('#plat').value+' · ':pagina==='loja99'?'99Food · ':pagina==='loja'?'iFood · ':'')+TIT[pagina];
   const mercado=['restaurante','trading','loja'].includes(pagina);
@@ -1861,7 +1862,7 @@ async function capPreBaixar(){try{if(!SITE||!TOKEN||CAP.base||CAP.carregando)ret
     await Promise.all([0,1,2].map(async()=>{while(i<n){const k=i++;const r=await porteiro({acao:'capParte',uf:CAP.uf,tipo:t,n:k,v:st.versao});if(!r.ok)throw 0;partes[k]=new Uint8Array(await (await fetch('data:application/octet-stream;base64,'+r.b64)).arrayBuffer())}}));
     if(await capIdbGet(t+'_'+CAP.uf+'_'+st.versao))continue;try{const db=await capIdb();db.transaction('p','readwrite').objectStore('p').put(new Blob(partes),t+'_'+CAP.uf+'_'+st.versao)}catch(e){}capIdbLimpa(t,t+'_'+CAP.uf+'_'+st.versao)}}}catch(e){}}
 async function capIdbLimpa(tipo,fica){try{const db=await capIdb();const os=db.transaction('p','readwrite').objectStore('p');const r=os.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(String(k).startsWith(tipo+'_'+CAP.uf+'_')&&k!==fica)os.delete(k)})}catch(e){}}
-{let feito=false;const t=setInterval(async()=>{if(feito||!SITE)return clearInterval(t);if(!TOKEN)return;feito=true;clearInterval(t);await capPreBaixar();
+{let feito=false;const t=setInterval(async()=>{if(feito||!SITE)return clearInterval(t);if(!TOKEN||pagina!=='captacao')return;feito=true;clearInterval(t);await capPreBaixar();
   const forte=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)>=4;
   if(forte&&!CAP.base&&!CAP.carregando)(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>{if(!CAP.base&&!CAP.carregando)capCarregar()})},10000)}
 async function capCarregar(){
@@ -2111,7 +2112,7 @@ function capMapa(R){
       if(i%10===0){for(const p of P)if(p.q<2){const q=pos(p.x);if(q){p.lat=q[0];p.lng=q[1];p.q=q[2]}}desenhar()}}
       for(const p of P)if(p.q<2){const q=pos(p.x);if(q){p.lat=q[0];p.lng=q[1];p.q=q[2]}}desenhar()})()}
 }
-document.querySelectorAll('.nav[data-p]').forEach(b=>b.onclick=()=>{const as=document.querySelector('aside');if(as)as.classList.remove('mais');pagina=b.dataset.p;NOVA=null;if(b.dataset.plat)$('#plat').value=b.dataset.plat;aberta=null;render()});
+document.querySelectorAll('.nav[data-p]').forEach(b=>b.onclick=()=>{setTimeout(()=>{if(em99()){if(!lig99)lig99Carrega();if(!api99)api99Resumo(false)}},50);const as=document.querySelector('aside');if(as)as.classList.remove('mais');pagina=b.dataset.p;NOVA=null;if(b.dataset.plat)$('#plat').value=b.dataset.plat;aberta=null;render()});
 $('#plat').value='iFood';
 ['#dia','#plat','#lojaSel','#lojaSel99'].forEach(s=>$(s).addEventListener('change',()=>{aberta=null;if(s==='#lojaSel')NOVA=null;render()}));
 $('#atualizar').onclick=()=>{api99=null;carregar()};
