@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1797080113988';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
+<head><script>/* BM Gestão no GitHub: abre na hora e troca sozinho se houver versão mais nova publicada */window.__SITE=1;window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});window.__VER='1797080939589';(function(){if(window.__FRESH)return;var U='https://bm-gestao.digitalbm-info.workers.dev',G='https://script.google.com/macros/s/AKfycbw-nkEUO65-q6-Q6vnA1rKutJKyUgvJ3i5nIJHyojkeXMj-hYoNnrn5BdGpfLxjyD3R/exec';function post(o){function f(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}return f(U).catch(function(){return f(G)})}try{var c=sessionStorage.getItem('bm_html');if(c){var o=JSON.parse(c);if(o&&o.h&&+o.v>+window.__VER){document.write(o.h.replace('<head>','<head><scr'+'ipt>window.__P='+JSON.stringify(window.__P).replace(/</g,'')+';window.__SITE=1;window.__FRESH=1;</scr'+'ipt>')+'<plaintext style="display:none">');return}sessionStorage.removeItem('bm_html')}}catch(e){}post({acao:'versao'}).then(function(j){if(!j||!j.ok||!j.versao||+j.versao<=+window.__VER)return;return post({acao:'app'}).then(function(a){if(!a||!a.ok||!a.html)return;try{sessionStorage.setItem('bm_html',JSON.stringify({v:a.versao||j.versao,h:a.html}));location.reload()}catch(e){}})}).catch(function(){})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BM Gestão · Controle das Lojas</title>
@@ -1839,6 +1839,19 @@ async function lig99Sinc(forcar){const L=$('#lgLista');if(!L)return;lig99Ult=Dat
   }catch(e){L.innerHTML='<span class="neg">'+esc(e.message)+'</span>'}}
 window.addEventListener('focus',()=>{if(pagina==='ligar99'&&Date.now()-lig99Ult>5000)lig99Sinc(false)});
 // ---- Página: Replicar cardápio (iFood → 99) ----
+// lupa para escolher loja num <select>: filtra as opções pelo nome (sem acento)
+const LUPA_TX={};
+function lupaSel(id){const sel=document.getElementById(id);if(!sel||sel.dataset.lupa)return;sel.dataset.lupa=1;
+  const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const inp=document.createElement('input');inp.placeholder='🔍 Buscar loja pelo nome';inp.style.cssText='min-width:220px;margin-right:6px';inp.value=LUPA_TX[id]||'';
+  const cnt=document.createElement('span');cnt.className='note';cnt.style.marginLeft='6px';
+  sel.parentNode.insertBefore(inp,sel);sel.insertAdjacentElement('afterend',cnt);let t=null;
+  const filtra=(trocar)=>{const q=nz(inp.value.trim());LUPA_TX[id]=inp.value;let vis=[];[...sel.options].forEach(o=>{const ok=!q||nz(o.textContent).includes(q);o.hidden=!ok;if(ok&&!o.disabled)vis.push(o)});
+    cnt.textContent=q?(vis.length?vis.length+' loja'+(vis.length===1?'':'s'):'nenhuma loja com esse nome'):'';
+    if(trocar&&q&&vis.length&&(sel.selectedOptions[0]||{}).hidden){sel.value=vis[0].value;sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+  inp.oninput=()=>{filtra(false);clearTimeout(t);t=setTimeout(()=>filtra(true),600)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(t);filtra(true)}};
+  filtra(false)}
 async function rep99(){const pg=$('#page');$('#sub').textContent='Copia cardápio do iFood ou da loja-base para uma loja da 99';
   if(!c99Lojas){pg.innerHTML='<div class="box">Carregando lojas da 99…</div>';try{c99Lojas=await p99('/lojas',{},'')}catch(e){pg.innerHTML='<div class="box"><span class="neg">'+esc(e.message)+'</span></div>';return}}
   if(pagina!=='rep99')return;
@@ -1853,7 +1866,7 @@ async function rep99(){const pg=$('#page');$('#sub').textContent='Copia cardápi
     <p class="note" style="margin:6px 0 0">A loja do iFood precisa estar ligada ao BM Gestão. Nada é enviado antes de você conferir.</p>
     <p style="margin:16px 0 6px"><b>3. Conferir e enviar</b></p><div id="c9CpR" class="note">Leia o cardápio para ver o resumo aqui.</div></div>`;
   $('#rpLoja').onchange=e=>{c99Loja=e.target.value;try{localStorage.setItem('bm_c99loja',c99Loja)}catch(x){}c99Cp=null;$('#c9CpR').textContent='Leia o cardápio para ver o resumo aqui.'};
-  $('#c9CpB').onclick=c99CopiaLe;pg.querySelectorAll('[data-rpf]').forEach(b=>b.onclick=()=>{rpFonte=b.dataset.rpf;rep99()})}
+  lupaSel('rpLoja');$('#c9CpB').onclick=c99CopiaLe;pg.querySelectorAll('[data-rpf]').forEach(b=>b.onclick=()=>{rpFonte=b.dataset.rpf;rep99()})}
 // ---- Copiar da loja-base (99 → 99): cardápio inteiro, categorias ou itens ----
 let rpFonte='ifood',rb={base:null,dados:null,modo:'cardapio',sel:new Set(),grupo:'',busca:'',destino:'',envio:'substituir',log:''};
 try{rb.base=localStorage.getItem('bm_c99base')||''}catch(e){}
@@ -1876,7 +1889,7 @@ async function rbTela(){const C=$('#rbCorpo');if(!C)return;const L=(c99Lojas||[]
     <p style="margin:16px 0 6px"><b>4. Como enviar</b></p><label style="display:block"><input type="radio" name="rbe" value="substituir" ${rb.envio==='substituir'?'checked':''}> <b>Substituir</b> — a loja fica só com o que foi escolhido</label><label style="display:block"><input type="radio" name="rbe" value="juntar" ${rb.envio==='juntar'?'checked':''}> <b>Juntar</b> — acrescenta ao cardápio que a loja já tem (categoria ou item com o mesmo nome é atualizado)</label>
     <div style="margin-top:14px" class="ctl"><button class="pri" id="rbEnv">Conferir e enviar</button></div><div id="rbSt" class="note" style="margin-top:8px">${esc(rb.log)}</div></div>`;
   C.innerHTML=h;rbLiga()}
-function rbLiga(){const C=$('#rbCorpo');if(!C)return;const B=$('#rbBase');if(B)B.onchange=e=>{rb.base=e.target.value;rb.dados=null;rb.sel.clear();try{localStorage.setItem('bm_c99base',rb.base)}catch(x){}rbTela()};
+function rbLiga(){const C=$('#rbCorpo');if(!C)return;lupaSel('rbBase');lupaSel('rbDest');const B=$('#rbBase');if(B)B.onchange=e=>{rb.base=e.target.value;rb.dados=null;rb.sel.clear();try{localStorage.setItem('bm_c99base',rb.base)}catch(x){}rbTela()};
   const cr=$('#rbCarr');if(cr)cr.onclick=async()=>{cr.disabled=true;cr.textContent='Carregando…';try{const d=await p99('/cardapio',{renovar:1},rb.base);d.items.forEach(i=>{if(i.head_img)i.head_img=String(i.head_img).replace(/^http:/,'https:')});rb.dados=d;try{localStorage.setItem('bm_c99base',rb.base)}catch(x){}}catch(e){alert('Não carregou: '+e.message+(/10005|frequen/i.test(e.message)?'\nA 99 deixa ler o cardápio 1 vez por minuto. Tente de novo em 1 minuto.':''))}rbTela()};
   C.querySelectorAll('[data-rbm]').forEach(b=>b.onclick=()=>{rb.modo=b.dataset.rbm;rb.sel.clear();rbTela()});
   C.querySelectorAll('input[name=rbg]').forEach(x=>x.onchange=()=>{rb.grupo=x.value});
